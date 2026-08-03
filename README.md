@@ -47,6 +47,19 @@ The platform combines a modern React frontend with a secure Node.js backend and 
 
 ---
 
+## 👥 Role-Based Experience
+
+EduFlow provides a different interface and workflow for every user role.
+
+- 👨‍💼 Administrator
+- 🖨 Secretary
+- 👩‍🏫 Teacher
+- 👩‍🏫 Homeroom Teacher
+
+Each role has its own dashboard, permissions, navigation, and business workflow.
+
+---
+
 # ✨ Key Features
 
 - Real-time school workflow management
