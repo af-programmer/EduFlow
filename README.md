@@ -253,7 +253,6 @@ MySQL
 - MySQL
 
 ---
-
 # 🌐 Live Demo
 
 EduFlow ships with a single `Dockerfile` that builds the React client and
