@@ -3,7 +3,7 @@ import useAuthStore from '../../store/authStore';
 
 export default function Topbar({ onMenuClick, title }) {
   const { user } = useAuthStore();
-  const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+  const apiBase = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:5000' : '');
 
   return (
     <header className="sticky top-0 z-30 bg-white border-b border-gray-200 px-4 sm:px-6 h-16 flex items-center gap-4">

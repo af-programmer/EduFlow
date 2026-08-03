@@ -64,7 +64,7 @@ export function NotificationProvider({ children }) {
       setNotifications(Array.isArray(list) ? list : [], data?.unreadCount || 0, data?.hasMore || false);
     }).catch(() => {});
 
-    const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+    const apiBase = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:5000' : '');
     socketRef.current = io(`${apiBase}/notifications`, {
       auth: { userId: user.id, role: user.role },
       transports: ['websocket', 'polling'],

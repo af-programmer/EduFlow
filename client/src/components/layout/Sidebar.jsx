@@ -83,7 +83,7 @@ export default function Sidebar({ mobileOpen, onClose }) {
         >
           {user?.avatar_url ? (
             <img
-              src={`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}${user.avatar_url}`}
+              src={`${import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:5000' : '')}${user.avatar_url}`}
               alt={user.name}
               className="h-8 w-8 rounded-full object-cover flex-shrink-0"
             />

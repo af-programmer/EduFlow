@@ -56,6 +56,19 @@ app.use('/api/notifications',  notificationsRoutes);
 app.use('/api/quotes',         quotesRoutes);
 app.use('/api/admin/analytics', analyticsRoutes);
 
+// Serve the built React client in production (single-service deployment).
+// The client is built into client/dist and copied next to the server at
+// deploy time (see Dockerfile). Any non-API route falls through to
+// index.html so React Router can handle client-side routing.
+const clientDistPath = path.join(__dirname, '../../client-dist');
+const fs = require('fs');
+if (fs.existsSync(clientDistPath)) {
+  app.use(express.static(clientDistPath));
+  app.get(/^(?!\/api|\/uploads|\/socket\.io).*/, (req, res) => {
+    res.sendFile(path.join(clientDistPath, 'index.html'));
+  });
+}
+
 app.use((req, res) => {
   res.status(404).json({ success: false, message: `Route ${req.method} ${req.path} not found.` });
 });

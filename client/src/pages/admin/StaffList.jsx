@@ -90,7 +90,7 @@ export default function StaffList() {
                 <div className="flex items-start gap-4">
                   <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-100 text-primary-700 font-bold text-xl flex-shrink-0 overflow-hidden">
                     {u.avatar_url
-                      ? <img src={`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}${u.avatar_url}`} alt={u.name} className="h-full w-full object-cover" />
+                      ? <img src={`${import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:5000' : '')}${u.avatar_url}`} alt={u.name} className="h-full w-full object-cover" />
                       : u.name?.[0]?.toUpperCase()
                     }
                   </div>
