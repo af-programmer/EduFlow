@@ -6,50 +6,59 @@
 
 ---
 
-## 🎥 Demo
+# 📸 Screenshots
 
-> A complete walkthrough video demonstrating the entire system, including all user roles and workflows.
+### Login
 
-**📹 Demo Video:** *(Add YouTube or Loom link here)*
+![Login](images/login.png)
 
----
+### Administrator Dashboard
 
-## 📸 Screenshots
+![Administrator Dashboard](images/admin-dashboard.png)
 
-| Login | Dashboard |
-|-------|-----------|
-| ![](images/login.png) | ![](images/dashboard.png) |
+### Teacher Dashboard
 
-| Print Queue | Grade Management |
-|-------------|------------------|
-| ![](images/print-queue.png) | ![](images/grades.png) |
+![Teacher Dashboard](images/teacher-dashboard.png)
 
-| Messaging | Notifications |
-|-----------|---------------|
-| ![](images/messages.png) | ![](images/notifications.png) |
+### Secretary Dashboard
+
+![Secretary Dashboard](images/secretary-dashboard.png)
+
+### Homeroom Teacher Dashboard
+
+![Homeroom Teacher Dashboard](images/homeroom-dashboard.png)
+
+### Print Queue
+
+![Print Queue](images/print-queue.png)
+
+### Student Grades
+
+![Student Grades](images/studentGrades.png)
+
+### Messaging
+
+![Messaging](images/messages.png)
+
+### Notifications
+
+![Notifications](images/notifications.png)
 
 ---
 
 # 📖 Overview
 
-EduFlow is a full-stack web application designed to digitize and streamline daily school operations.
+EduFlow is a production-ready full-stack web application designed to digitize and streamline daily school operations.
 
-Instead of manual paperwork and physical communication between teachers and the school office, EduFlow provides a centralized platform for managing:
+Instead of relying on paperwork and manual communication, EduFlow provides a centralized platform for managing print requests, student grades, messaging, notifications, classroom administration, and user management.
 
-- Print requests
-- Student grades
-- Internal messaging
-- School notifications
-- User management
-- Classroom administration
-
-The platform combines a modern React frontend with a secure Node.js backend and MySQL database while delivering real-time updates using Socket.IO.
+The platform combines a modern React frontend with a secure Node.js backend and a MySQL database while delivering real-time communication through Socket.IO.
 
 ---
 
-## 👥 Role-Based Experience
+# 👥 Role-Based Experience
 
-EduFlow provides a different interface and workflow for every user role.
+EduFlow provides a dedicated experience for every user role.
 
 - 👨‍💼 Administrator
 - 🖨 Secretary
@@ -63,13 +72,13 @@ Each role has its own dashboard, permissions, navigation, and business workflow.
 # ✨ Key Features
 
 - Real-time school workflow management
-- Print request automation
-- Internal messaging system
-- Grade management
 - Dashboard tailored for every user role
+- Print request automation
+- Student grade management
+- Internal messaging system
+- Real-time notifications using Socket.IO
 - JWT Authentication
 - Role-Based Access Control (RBAC)
-- Real-time notifications using Socket.IO
 - File uploads
 - PDF cover generation
 - Responsive modern UI
@@ -80,21 +89,21 @@ Each role has its own dashboard, permissions, navigation, and business workflow.
 
 # 👥 User Roles
 
-### 👨‍💼 Administrator
+## 👨‍💼 Administrator
 
-- User management
-- Teacher & homeroom assignments
+- Full user management
+- Teacher & Homeroom Teacher assignment
 - Class management
-- System notifications
-- Staff profiles
+- School notifications
 - Administrative dashboard
+- System configuration
 
 ---
 
-### 🖨 Secretary
+## 🖨 Secretary
 
-- Manage print queue
-- Update print statuses
+- Manage print requests
+- Update print status
 - Generate PDF cover pages
 - Student management
 - Teacher profiles
@@ -102,31 +111,31 @@ Each role has its own dashboard, permissions, navigation, and business workflow.
 
 ---
 
-### 👩‍🏫 Teacher
+## 👩‍🏫 Teacher
 
 - Submit print requests
 - Upload teaching materials
 - Manage personal file library
 - Grade students
-- Receive real-time updates
-- Messaging
+- Receive real-time notifications
+- Internal messaging
 
 ---
 
-### 👩‍🏫 Homeroom Teacher
+## 👩‍🏫 Homeroom Teacher
 
 Includes every Teacher capability plus:
 
 - Manage homeroom students
-- View all grades of the class
+- View all student grades
 - Contact teachers assigned to the class
-- Dedicated dashboard and navigation
+- Dedicated homeroom dashboard
 
 ---
 
 # 🔄 Print Workflow
 
-```
+```text
 Teacher
       │
       ▼
@@ -145,7 +154,7 @@ Printed
 Completed
 ```
 
-Teachers receive live status updates throughout the process.
+Teachers receive live status updates throughout the entire process.
 
 ---
 
@@ -156,9 +165,9 @@ EduFlow uses **Socket.IO** to synchronize users instantly.
 Real-time capabilities include:
 
 - New print request notifications
-- Status updates
+- Print status updates
 - Internal messages
-- System notifications
+- School notifications
 
 No manual page refresh is required.
 
@@ -168,10 +177,10 @@ No manual page refresh is required.
 
 - JWT Authentication
 - Password hashing (bcrypt)
-- Role-Based Authorization
-- Joi validation
+- Role-Based Authorization (RBAC)
+- Joi request validation
 - Parameterized SQL queries
-- Helmet
+- Helmet security middleware
 - Express Rate Limiter
 - File type validation
 - Protected API routes
@@ -180,12 +189,12 @@ No manual page refresh is required.
 
 # 🏗 Architecture
 
-```
+```text
 React + Vite
         │
- Axios + Socket.IO
+Axios + Socket.IO
         │
- REST API
+REST API
         │
 Node.js + Express
         │
@@ -217,7 +226,7 @@ MySQL
 ## Backend
 
 - Node.js
-- Express
+- Express.js
 - JWT
 - bcrypt
 - Joi
@@ -259,7 +268,7 @@ npm run dev
 
 Open:
 
-```
+```text
 http://localhost:5173
 ```
 
@@ -267,30 +276,25 @@ http://localhost:5173
 
 # 👤 Demo Accounts
 
-| Role | Email |
-|------|-------|
-| Admin | admin@gmail.com |
-| Secretary | secretary@gmail.com |
-| Teacher | teacher1@gmail.com |
-| Teacher Educator | TeacherEducator@gmail.com |
-
-Password:
-
-```
-Password123!
-```
+| Role | Email | Password |
+|------|-------|----------|
+| Administrator | admin@gmail.com | Password123! |
+| Secretary | secretary@gmail.com | Password123! |
+| Teacher | teacher1@gmail.com | Password123! |
+| Homeroom Teacher | TeacherEducator@gmail.com | Password123! |
 
 ---
 
 # 🛣 Roadmap
 
-- Multi-school (multi-tenant) support
+- Multi-school (Multi-Tenant) architecture
 - Cloud deployment
 - Email notifications
 - Analytics dashboard
-- CI/CD pipeline
 - Docker support
-- Unit & Integration Testing
+- CI/CD pipeline
+- Unit Testing
+- Integration Testing
 
 ---
 
@@ -298,6 +302,6 @@ Password123!
 
 **Ahuva Fogel**
 
-Software Developer specializing in Backend, Full-Stack Development, Database Systems, and AI-powered applications.
+Software Developer specializing in Backend Development, Full-Stack Applications, Database Systems, Software Architecture, and AI-powered solutions.
 
-GitHub: https://github.com/af-programmer
+**GitHub:** https://github.com/af-programmer
