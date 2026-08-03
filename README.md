@@ -259,7 +259,7 @@ http://localhost:5173
 | Admin | admin@gmail.com |
 | Secretary | secretary@gmail.com |
 | Teacher | teacher1@gmail.com |
-| Teacher | teacher2@gmail.com |
+| Teacher Educator | TeacherEducator@gmail.com |
 
 Password:
 
