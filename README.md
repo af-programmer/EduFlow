@@ -32,9 +32,13 @@
 
 ![Print Queue](images/print-queue.png)
 
-### Student Grades
+### Student Grades Overview
 
 ![Student Grades](images/studentGrades.png)
+
+### Grades Management
+
+![Grades](images/grades.png)
 
 ### Messaging
 
