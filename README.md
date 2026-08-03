@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://eduflow-production-53fe.up.railway.app">
-    
+    <img alt="Live Demo" src="https://img.shields.io/badge/🚀_LIVE_DEMO-Click_to_try-2ea44f?style=for-the-badge">
   </a>
 </p>
 
