@@ -30,26 +30,24 @@ async function initDatabase() {
   });
 
   console.log('Running schema...');
-  const schema = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8')
+  const schemaSql = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8')
     .replace(/^CREATE\s+DATABASE\b.*?;\n?/gim, '')
     .replace(/^USE\s+\S+\s*;\n?/gim, '');
-
-  await conn.query(schema);
+  const stmts = schemaSql.split(';').map(s => s.trim()).filter(s => s.length > 0);
+  for (const stmt of stmts) {
+    await conn.query(stmt);
+  }
   console.log('✅ Schema applied.');
 
   console.log('Running seed data...');
-  const seed = fs.readFileSync(path.join(__dirname, 'seed.sql'), 'utf8')
+  const seed = fs.readFileSync(path.join(__dirname, 'seed_full.sql'), 'utf8')
     .replace(/^USE\s+\S+\s*;\n?/gim, '');
-
   await conn.query(seed);
   console.log('✅ Seed data applied.');
 
   await conn.end();
 
-  console.log('\n🎉 Database ready! Demo accounts:');
-  console.log('   admin@gmail.com      | Password123!');
-  console.log('   secretary@gmail.com  | Password123!');
-  console.log('   teacher1@gmail.com   | Password123!');
+  console.log('\n🎉 Database ready! Login with the accounts defined in seed_full.sql');
   console.log('\nRun: npm run dev\n');
 }
 

@@ -94,18 +94,18 @@ INSERT INTO subjects (name, description) VALUES
 
 -- ── Classes ───────────────────────────────────────────────────
 INSERT INTO classes (name, student_count, grade_level_id, academic_year) VALUES
-  ('9A', 26,(SELECT id FROM grade_levels WHERE code='9'), '2025-2026'),
-  ('9B', 27,(SELECT id FROM grade_levels WHERE code='9'), '2025-2026'),
-  ('9C', 28,(SELECT id FROM grade_levels WHERE code='9'), '2025-2026'),
-  ('10A',26,(SELECT id FROM grade_levels WHERE code='10'),'2025-2026'),
-  ('10B',27,(SELECT id FROM grade_levels WHERE code='10'),'2025-2026'),
-  ('10C',28,(SELECT id FROM grade_levels WHERE code='10'),'2025-2026'),
-  ('11A',26,(SELECT id FROM grade_levels WHERE code='11'),'2025-2026'),
-  ('11B',27,(SELECT id FROM grade_levels WHERE code='11'),'2025-2026'),
-  ('11C',26,(SELECT id FROM grade_levels WHERE code='11'),'2025-2026'),
-  ('12A',25,(SELECT id FROM grade_levels WHERE code='12'),'2025-2026'),
-  ('12B',26,(SELECT id FROM grade_levels WHERE code='12'),'2025-2026'),
-  ('12C',27,(SELECT id FROM grade_levels WHERE code='12'),'2025-2026');
+  ('9A', 26,(SELECT id FROM grade_levels WHERE code='9'), '2024-2025'),
+  ('9B', 27,(SELECT id FROM grade_levels WHERE code='9'), '2024-2025'),
+  ('9C', 28,(SELECT id FROM grade_levels WHERE code='9'), '2024-2025'),
+  ('10A',26,(SELECT id FROM grade_levels WHERE code='10'),'2024-2025'),
+  ('10B',27,(SELECT id FROM grade_levels WHERE code='10'),'2024-2025'),
+  ('10C',28,(SELECT id FROM grade_levels WHERE code='10'),'2024-2025'),
+  ('11A',26,(SELECT id FROM grade_levels WHERE code='11'),'2024-2025'),
+  ('11B',27,(SELECT id FROM grade_levels WHERE code='11'),'2024-2025'),
+  ('11C',26,(SELECT id FROM grade_levels WHERE code='11'),'2024-2025'),
+  ('12A',25,(SELECT id FROM grade_levels WHERE code='12'),'2024-2025'),
+  ('12B',26,(SELECT id FROM grade_levels WHERE code='12'),'2024-2025'),
+  ('12C',27,(SELECT id FROM grade_levels WHERE code='12'),'2024-2025');
 
 -- ── Helper variables ──────────────────────────────────────────
 SET @r_admin    = (SELECT id FROM roles WHERE name='admin');
@@ -516,7 +516,7 @@ SELECT
   et.id,
   ROUND(55 + RAND() * 45, 1),
   100,
-  DATE_SUB('2026-06-01', INTERVAL FLOOR(10 + RAND() * 260) DAY)
+  DATE_SUB('2025-06-01', INTERVAL FLOOR(10 + RAND() * 260) DAY)
 FROM students s
 JOIN teacher_classes tc ON tc.class_id = s.class_id
 JOIN teacher_subjects ts ON ts.teacher_id = tc.teacher_id
@@ -531,7 +531,7 @@ SELECT
   (SELECT id FROM exam_types WHERE code='final'),
   ROUND(58 + RAND() * 42, 1),
   100,
-  DATE_SUB('2026-06-01', INTERVAL FLOOR(1 + RAND() * 14) DAY)
+  DATE_SUB('2025-06-01', INTERVAL FLOOR(1 + RAND() * 14) DAY)
 FROM students s
 JOIN teacher_classes tc ON tc.class_id = s.class_id
 JOIN teacher_subjects ts ON ts.teacher_id = tc.teacher_id;
@@ -563,38 +563,38 @@ SET @t_liron      = (SELECT id FROM users WHERE email='liron.goldstein@gmail.com
 SET @t_gal        = (SELECT id FROM users WHERE email='gal.stern@gmail.com');
 
 INSERT INTO print_requests (teacher_id, subject_id, priority_id, status_id, lesson_date, lesson_time, total_copies, notes) VALUES
-(@t_avi,   @s_math,  @pp_normal,    @ps_complete, '2026-02-10','09:00:00', 81,'Chapter 3 quiz — 9th grade'),
-(@t_avi,   @s_phys,  @pp_important, @ps_complete, '2026-03-05','11:00:00', 81,'Electricity unit test'),
-(@t_maya,  @s_eng,   @pp_normal,    @ps_printed,  '2026-04-01','10:00:00', 81,'Reading comprehension worksheet'),
-(@t_david, @s_hist,  @pp_normal,    @ps_complete, '2026-02-20','08:00:00', 81,'WWI timeline exercise'),
-(@t_sarah, @s_bio,   @pp_important, @ps_complete, '2026-03-15','09:00:00', 81,'Cell division diagram quiz'),
-(@t_sarah, @s_chem,  @pp_urgent,    @ps_complete, '2026-04-10','13:00:00', 81,'Periodic table test'),
-(@t_roi,   @s_cs,    @pp_normal,    @ps_printed,  '2026-05-01','12:00:00', 81,'Python basics exam'),
-(@t_tamar, @s_math,  @pp_normal,    @ps_pending,  '2026-06-15','09:00:00', 81,'End of year review sheet'),
-(@t_yoni,  @s_math,  @pp_important, @ps_inprog,   '2026-06-12','10:00:00', 79,'Calculus midterm — 11th grade'),
-(@t_yoni,  @s_phys,  @pp_urgent,    @ps_pending,  '2026-06-18','11:00:00', 79,'Optics final exam'),
-(@t_noa,   @s_bio,   @pp_normal,    @ps_complete, '2026-03-20','09:00:00', 79,'Genetics worksheet'),
-(@t_noa,   @s_chem,  @pp_important, @ps_printed,  '2026-05-05','10:00:00', 79,'Organic chemistry test'),
-(@t_liron, @s_hist,  @pp_normal,    @ps_complete, '2026-02-28','08:30:00', 78,'Israeli history essay prompt'),
-(@t_gal,   @s_cs,    @pp_important, @ps_inprog,   '2026-06-10','13:00:00', 78,'Data structures final project'),
-(@t_gal,   @s_math,  @pp_urgent,    @ps_pending,  '2026-06-20','09:00:00', 78,'Bagrut preparation — 12th grade');
+(@t_avi,   @s_math,  @pp_normal,    @ps_complete, '2025-02-10','09:00:00', 81,'Chapter 3 quiz — 9th grade'),
+(@t_avi,   @s_phys,  @pp_important, @ps_complete, '2025-03-05','11:00:00', 81,'Electricity unit test'),
+(@t_maya,  @s_eng,   @pp_normal,    @ps_printed,  '2025-04-01','10:00:00', 81,'Reading comprehension worksheet'),
+(@t_david, @s_hist,  @pp_normal,    @ps_complete, '2025-02-20','08:00:00', 81,'WWI timeline exercise'),
+(@t_sarah, @s_bio,   @pp_important, @ps_complete, '2025-03-15','09:00:00', 81,'Cell division diagram quiz'),
+(@t_sarah, @s_chem,  @pp_urgent,    @ps_complete, '2025-04-10','13:00:00', 81,'Periodic table test'),
+(@t_roi,   @s_cs,    @pp_normal,    @ps_printed,  '2025-05-01','12:00:00', 81,'Python basics exam'),
+(@t_tamar, @s_math,  @pp_normal,    @ps_pending,  '2025-06-15','09:00:00', 81,'End of year review sheet'),
+(@t_yoni,  @s_math,  @pp_important, @ps_inprog,   '2025-06-12','10:00:00', 79,'Calculus midterm — 11th grade'),
+(@t_yoni,  @s_phys,  @pp_urgent,    @ps_pending,  '2025-06-18','11:00:00', 79,'Optics final exam'),
+(@t_noa,   @s_bio,   @pp_normal,    @ps_complete, '2025-03-20','09:00:00', 79,'Genetics worksheet'),
+(@t_noa,   @s_chem,  @pp_important, @ps_printed,  '2025-05-05','10:00:00', 79,'Organic chemistry test'),
+(@t_liron, @s_hist,  @pp_normal,    @ps_complete, '2025-02-28','08:30:00', 78,'Israeli history essay prompt'),
+(@t_gal,   @s_cs,    @pp_important, @ps_inprog,   '2025-06-10','13:00:00', 78,'Data structures final project'),
+(@t_gal,   @s_math,  @pp_urgent,    @ps_pending,  '2025-06-20','09:00:00', 78,'Bagrut preparation — 12th grade');
 
 -- Link print requests to classes
-SET @pr1  = (SELECT id FROM print_requests WHERE teacher_id=@t_avi  AND lesson_date='2026-02-10');
-SET @pr2  = (SELECT id FROM print_requests WHERE teacher_id=@t_avi  AND lesson_date='2026-03-05');
-SET @pr3  = (SELECT id FROM print_requests WHERE teacher_id=@t_maya AND lesson_date='2026-04-01');
-SET @pr4  = (SELECT id FROM print_requests WHERE teacher_id=@t_david AND lesson_date='2026-02-20');
-SET @pr5  = (SELECT id FROM print_requests WHERE teacher_id=@t_sarah AND lesson_date='2026-03-15');
-SET @pr6  = (SELECT id FROM print_requests WHERE teacher_id=@t_sarah AND lesson_date='2026-04-10');
-SET @pr7  = (SELECT id FROM print_requests WHERE teacher_id=@t_roi   AND lesson_date='2026-05-01');
-SET @pr8  = (SELECT id FROM print_requests WHERE teacher_id=@t_tamar AND lesson_date='2026-06-15');
-SET @pr9  = (SELECT id FROM print_requests WHERE teacher_id=@t_yoni  AND lesson_date='2026-06-12');
-SET @pr10 = (SELECT id FROM print_requests WHERE teacher_id=@t_yoni  AND lesson_date='2026-06-18');
-SET @pr11 = (SELECT id FROM print_requests WHERE teacher_id=@t_noa   AND lesson_date='2026-03-20');
-SET @pr12 = (SELECT id FROM print_requests WHERE teacher_id=@t_noa   AND lesson_date='2026-05-05');
-SET @pr13 = (SELECT id FROM print_requests WHERE teacher_id=@t_liron AND lesson_date='2026-02-28');
-SET @pr14 = (SELECT id FROM print_requests WHERE teacher_id=@t_gal   AND lesson_date='2026-06-10');
-SET @pr15 = (SELECT id FROM print_requests WHERE teacher_id=@t_gal   AND lesson_date='2026-06-20');
+SET @pr1  = (SELECT id FROM print_requests WHERE teacher_id=@t_avi  AND lesson_date='2025-02-10');
+SET @pr2  = (SELECT id FROM print_requests WHERE teacher_id=@t_avi  AND lesson_date='2025-03-05');
+SET @pr3  = (SELECT id FROM print_requests WHERE teacher_id=@t_maya AND lesson_date='2025-04-01');
+SET @pr4  = (SELECT id FROM print_requests WHERE teacher_id=@t_david AND lesson_date='2025-02-20');
+SET @pr5  = (SELECT id FROM print_requests WHERE teacher_id=@t_sarah AND lesson_date='2025-03-15');
+SET @pr6  = (SELECT id FROM print_requests WHERE teacher_id=@t_sarah AND lesson_date='2025-04-10');
+SET @pr7  = (SELECT id FROM print_requests WHERE teacher_id=@t_roi   AND lesson_date='2025-05-01');
+SET @pr8  = (SELECT id FROM print_requests WHERE teacher_id=@t_tamar AND lesson_date='2025-06-15');
+SET @pr9  = (SELECT id FROM print_requests WHERE teacher_id=@t_yoni  AND lesson_date='2025-06-12');
+SET @pr10 = (SELECT id FROM print_requests WHERE teacher_id=@t_yoni  AND lesson_date='2025-06-18');
+SET @pr11 = (SELECT id FROM print_requests WHERE teacher_id=@t_noa   AND lesson_date='2025-03-20');
+SET @pr12 = (SELECT id FROM print_requests WHERE teacher_id=@t_noa   AND lesson_date='2025-05-05');
+SET @pr13 = (SELECT id FROM print_requests WHERE teacher_id=@t_liron AND lesson_date='2025-02-28');
+SET @pr14 = (SELECT id FROM print_requests WHERE teacher_id=@t_gal   AND lesson_date='2025-06-10');
+SET @pr15 = (SELECT id FROM print_requests WHERE teacher_id=@t_gal   AND lesson_date='2025-06-20');
 
 INSERT INTO print_request_classes (print_request_id, class_id, copies_count)
 SELECT @pr1, id, student_count FROM classes WHERE name IN ('9A','9B','9C');
@@ -634,77 +634,77 @@ SET @u_sec2  = (SELECT id FROM users WHERE email='secretary2@gmail.com');
 
 -- Broadcast from admin
 INSERT INTO messages (sender_id, recipient_id, recipient_role, subject, body, created_at) VALUES
-(@u_admin, NULL, 'all', 'Welcome to EduFlow 2025-2026',
+(@u_admin, NULL, 'all', 'Welcome to EduFlow 2024-2025',
  'Dear staff,\n\nWelcome to the new academic year! The EduFlow system is now live. Please update your profile and verify your class assignments.\n\nBest regards,\nPrincipal Katz',
- '2025-09-01 08:00:00'),
+ '2024-09-01 08:00:00'),
 
 (@u_admin, NULL, 'all', 'Staff Meeting — Monday June 15',
  'A mandatory staff meeting will be held on Monday June 15 at 3:30pm in the main hall. Attendance is required.',
- '2026-06-10 09:00:00'),
+ '2025-06-10 09:00:00'),
 
 (@u_admin, NULL, 'all_teachers', 'Grade Submission Reminder',
  'All end-of-year grades must be submitted by June 25. Please make sure all exams are graded and entered into the system.',
- '2026-06-05 10:00:00'),
+ '2025-06-05 10:00:00'),
 
 (@u_admin, NULL, 'all_secretaries', 'Year-End Administrative Tasks',
  'Please prepare the class report templates for year-end archiving. All documents should be ready by June 28.',
- '2026-06-08 11:00:00');
+ '2025-06-08 11:00:00');
 
 -- Secretary to admin
 INSERT INTO messages (sender_id, recipient_id, recipient_role, subject, body, created_at) VALUES
 (@u_sec1, @u_admin, NULL, 'Print Budget Question',
  'Good morning,\n\nWe have received 15 print requests this week and the paper supply is running low. Can we approve an emergency purchase?\n\nThank you,\nSarah',
- '2026-06-09 08:30:00'),
+ '2025-06-09 08:30:00'),
 
 (@u_sec2, @u_admin, NULL, 'New Student Registration',
  'Hi,\n\nWe have 3 new student registration requests pending approval. Please review at your earliest convenience.\n\nRivka',
- '2026-06-07 14:00:00');
+ '2025-06-07 14:00:00');
 
 -- Teachers to secretary
 INSERT INTO messages (sender_id, recipient_id, recipient_role, subject, body, created_at) VALUES
 (@t_avi, @u_sec1, NULL, 'Print Request Follow-up',
  'Hi Sarah,\n\nJust checking on the math quiz print request I submitted yesterday. The test is tomorrow morning and I need 81 copies.\n\nThanks,\nAvi',
- '2026-06-09 16:00:00'),
+ '2025-06-09 16:00:00'),
 
 (@t_yoni, @u_sec1, NULL, 'Urgent: Calculus Midterm Copies',
  'Hi,\n\nI need the calculus midterm printed urgently for tomorrow (June 12). 79 copies for 11th grade. Please prioritize.\n\nYoni Shapiro',
- '2026-06-10 07:45:00'),
+ '2025-06-10 07:45:00'),
 
 (@t_noa, @u_sec2, NULL, 'Biology Worksheet',
  'Hi Rivka,\n\nCould you please make 79 copies of the biology worksheet I uploaded? Needed for Monday June 13.\n\nThank you,\nNoa',
- '2026-06-10 09:00:00'),
+ '2025-06-10 09:00:00'),
 
 (@t_liron, @u_sec1, NULL, 'Class List Update',
  'Hi Sarah,\n\nStudent Zohar Cohen in 12A has transferred to another school. Please update the records accordingly.\n\nLiron Goldstein',
- '2026-06-08 13:00:00'),
+ '2025-06-08 13:00:00'),
 
 (@t_gal, @u_sec1, NULL, 'Computer Lab Booking',
  'Hi,\n\nI need to book the computer lab for the data structures final on June 10 from 1-3pm for 78 students (12A, 12B, 12C combined). Is this possible?\n\nGal Stern',
- '2026-06-06 11:00:00');
+ '2025-06-06 11:00:00');
 
 -- Secretary reply to teacher
 INSERT INTO messages (sender_id, recipient_id, recipient_role, subject, body, created_at) VALUES
 (@u_sec1, @t_avi, NULL, 'RE: Print Request Follow-up',
  'Hi Avi,\n\nYour print request is in progress and will be ready by 7:30am tomorrow. You can collect it from the print room.\n\nSarah',
- '2026-06-09 16:30:00'),
+ '2025-06-09 16:30:00'),
 
 (@u_sec1, @t_yoni, NULL, 'RE: Urgent: Calculus Midterm Copies',
  'Hi Yoni,\n\nUnderstood — I will handle this first thing tomorrow morning. The copies will be on your desk by 8am.\n\nSarah',
- '2026-06-10 08:00:00'),
+ '2025-06-10 08:00:00'),
 
 (@u_sec1, @t_gal, NULL, 'RE: Computer Lab Booking',
  'Hi Gal,\n\nThe computer lab is available on June 10 from 1-3pm. I have reserved it for you. You will need to split the 3 classes into two sessions or use both rooms A and B.\n\nSarah',
- '2026-06-06 12:00:00');
+ '2025-06-06 12:00:00');
 
 -- Teacher to teacher
 INSERT INTO messages (sender_id, recipient_id, recipient_role, subject, body, created_at) VALUES
 (@t_avi, @t_yoni, NULL, 'Math Curriculum Alignment',
  'Hi Yoni,\n\nCan we meet this week to align the 11th grade math curriculum with the Bagrut requirements? I think there are some topics we should coordinate on.\n\nAvi',
- '2026-06-05 14:00:00'),
+ '2025-06-05 14:00:00'),
 
 (@t_sarah, @t_noa, NULL, 'Shared Lab Resources',
  'Hi Noa,\n\nI have some great lab resources for the genetics unit that I think you could also use for 11th grade. Want to share materials?\n\nSarah Peretz',
- '2026-06-04 10:30:00');
+ '2025-06-04 10:30:00');
 
 -- ── Mark some messages as read ────────────────────────────────
 INSERT INTO message_reads (user_id, message_id)
@@ -727,49 +727,49 @@ SELECT @t_gal, id FROM messages WHERE recipient_id = @t_gal;
 
 -- ── Notifications ─────────────────────────────────────────────
 INSERT INTO notifications (user_id, role_target, type, title, content, data, is_read, created_at) VALUES
-(NULL, 'all', 'message', 'New broadcast: Welcome to EduFlow 2025-2026',
+(NULL, 'all', 'message', 'New broadcast: Welcome to EduFlow 2024-2025',
  'Dear staff, Welcome to the new academic year! The EduFlow system is now live.',
- '{"entity_type":"message"}', TRUE, '2025-09-01 08:00:00'),
+ '{"entity_type":"message"}', TRUE, '2024-09-01 08:00:00'),
 
 (NULL, 'all', 'message', 'Staff Meeting — Monday June 15',
  'A mandatory staff meeting will be held on Monday June 15 at 3:30pm in the main hall.',
- '{"entity_type":"message"}', FALSE, '2026-06-10 09:00:00'),
+ '{"entity_type":"message"}', FALSE, '2025-06-10 09:00:00'),
 
 (NULL, 'all_teachers', 'message', 'Grade Submission Reminder',
  'All end-of-year grades must be submitted by June 25.',
- '{"entity_type":"message"}', FALSE, '2026-06-05 10:00:00'),
+ '{"entity_type":"message"}', FALSE, '2025-06-05 10:00:00'),
 
 (@u_sec1, NULL, 'message', 'Avi Cohen: Print Request Follow-up',
  'Hi Sarah, Just checking on the math quiz print request I submitted yesterday.',
- '{"entity_type":"message"}', TRUE, '2026-06-09 16:00:00'),
+ '{"entity_type":"message"}', TRUE, '2025-06-09 16:00:00'),
 
 (@u_sec1, NULL, 'message', 'Yoni Shapiro: Urgent Calculus Midterm',
  'I need the calculus midterm printed urgently for tomorrow.',
- '{"entity_type":"message"}', FALSE, '2026-06-10 07:45:00'),
+ '{"entity_type":"message"}', FALSE, '2025-06-10 07:45:00'),
 
 (@u_admin, NULL, 'message', 'Sarah Cohen: Print Budget Question',
  'The paper supply is running low. Can we approve an emergency purchase?',
- '{"entity_type":"message"}', FALSE, '2026-06-09 08:30:00'),
+ '{"entity_type":"message"}', FALSE, '2025-06-09 08:30:00'),
 
 (@u_admin, NULL, 'message', 'Rivka Ben-David: New Student Registration',
  '3 new student registration requests pending approval.',
- '{"entity_type":"message"}', FALSE, '2026-06-07 14:00:00'),
+ '{"entity_type":"message"}', FALSE, '2025-06-07 14:00:00'),
 
 (@t_avi, NULL, 'message', 'Sarah Cohen: Print ready for tomorrow',
  'Your print request is in progress and will be ready by 7:30am tomorrow.',
- '{"entity_type":"message"}', TRUE, '2026-06-09 16:30:00'),
+ '{"entity_type":"message"}', TRUE, '2025-06-09 16:30:00'),
 
 (@t_yoni, NULL, 'message', 'Sarah Cohen: Calculus copies confirmed',
  'The copies will be on your desk by 8am.',
- '{"entity_type":"message"}', FALSE, '2026-06-10 08:00:00'),
+ '{"entity_type":"message"}', FALSE, '2025-06-10 08:00:00'),
 
 (@t_yoni, NULL, 'message', 'Avi Cohen: Math Curriculum Alignment',
  'Can we meet this week to align the 11th grade math curriculum?',
- '{"entity_type":"message"}', FALSE, '2026-06-05 14:00:00'),
+ '{"entity_type":"message"}', FALSE, '2025-06-05 14:00:00'),
 
 (@t_noa, NULL, 'message', 'Sarah Peretz: Shared Lab Resources',
  'I have some great lab resources for the genetics unit.',
- '{"entity_type":"message"}', FALSE, '2026-06-04 10:30:00');
+ '{"entity_type":"message"}', FALSE, '2025-06-04 10:30:00');
 
 SELECT CONCAT(
   'Seed complete! ',

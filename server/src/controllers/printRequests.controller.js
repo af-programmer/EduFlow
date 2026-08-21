@@ -5,7 +5,8 @@ const asyncWrapper = require('../utils/asyncWrapper');
 const create = asyncWrapper(async (req, res) => {
   const files = req.files || (req.file ? [req.file] : []);
   if (typeof req.body.class_ids === 'string') {
-    req.body.class_ids = JSON.parse(req.body.class_ids);
+    try { req.body.class_ids = JSON.parse(req.body.class_ids); }
+    catch { return res.status(400).json({ success: false, message: 'Invalid class_ids format.' }); }
   }
   if (req.body.lesson_date) {
     req.body.lesson_date = req.body.lesson_date.toString().slice(0, 10);

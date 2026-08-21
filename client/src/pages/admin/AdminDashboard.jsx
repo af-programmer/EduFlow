@@ -6,11 +6,13 @@ import Spinner from '../../components/common/Spinner';
 import DailyQuote from '../../components/common/DailyQuote';
 import StatCard from '../../components/common/StatCard';
 import AdminAnalyticsDashboard from '../../components/analytics/AdminAnalyticsDashboard';
+import YearRolloverModal from '../../components/common/YearRolloverModal';
 
 export default function AdminDashboard() {
   const { unreadCount } = useNotificationStore();
   const [stats, setStats] = useState({ teachers: 0, secretaries: 0, totalUsers: 0 });
   const [loading, setLoading] = useState(true);
+  const [rolloverOpen, setRolloverOpen] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -80,6 +82,21 @@ export default function AdminDashboard() {
       </div>
 
       <AdminAnalyticsDashboard />
+
+      {/* Year Rollover */}
+      <div className="card p-5 border border-red-100 bg-red-50">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="font-semibold text-gray-900">Year Rollover</p>
+            <p className="text-sm text-gray-500 mt-0.5">Promote all students to the next grade level</p>
+          </div>
+          <button onClick={() => setRolloverOpen(true)} className="btn-danger">
+            🎓 Start Rollover
+          </button>
+        </div>
+      </div>
+
+      <YearRolloverModal isOpen={rolloverOpen} onClose={() => setRolloverOpen(false)} />
     </div>
   );
 }

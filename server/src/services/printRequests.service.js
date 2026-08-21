@@ -1,11 +1,19 @@
+const path = require('path');
 const printRequestsDAL = require('../dal/printRequests.dal');
 const printRequestsQueryDAL = require('../dal/printRequestsQuery.dal');
 const classesDAL = require('../dal/classes.dal');
 const notificationsDAL = require('../dal/notifications.dal');
 const libraryDAL = require('../dal/library.dal');
+const { UPLOAD_DIR } = require('../config/multer');
 const { calculateTotalCopies } = require('../utils/calculateCopies');
 const { paginate, paginateResponse } = require('../utils/paginate');
 const AppError = require('../utils/AppError');
+
+function safeStoredName(storedName) {
+  const resolved = path.resolve(UPLOAD_DIR, storedName);
+  if (!resolved.startsWith(path.resolve(UPLOAD_DIR))) throw new AppError('Invalid file path.', 400);
+  return storedName;
+}
 
 async function createPrintRequest(teacherId, { subject_id, priority, lesson_date, lesson_time, class_ids, notes, library_file_id }, files) {
   if (!files?.length && !library_file_id) throw new AppError('No files attached.', 400);
@@ -44,11 +52,12 @@ async function createPrintRequest(teacherId, { subject_id, priority, lesson_date
     const libFile = await libraryDAL.findById(parseInt(library_file_id));
     if (!libFile) throw new AppError('Library file not found.', 404);
     if (libFile.teacher_id !== teacherId) throw new AppError('Access denied to library file.', 403);
+    const safeName = safeStoredName(libFile.stored_name);
     await printRequestsDAL.addFile({
       print_request_id: requestId,
       original_name: libFile.original_name,
-      stored_name:   libFile.stored_name,
-      file_path:     libFile.stored_name,
+      stored_name:   safeName,
+      file_path:     safeName,
       file_size:     libFile.file_size,
       mime_type:     libFile.mime_type,
     });

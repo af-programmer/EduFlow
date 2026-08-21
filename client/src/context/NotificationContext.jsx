@@ -65,7 +65,13 @@ export function NotificationProvider({ children }) {
     }).catch(() => {});
 
     const apiBase = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:5000' : '');
-    socketRef.current = io(`${apiBase}/notifications`, {
+    const allowedOrigins = [window.location.origin, 'http://localhost:5000', 'http://localhost:5173'];
+    const socketUrl = apiBase || window.location.origin;
+    if (apiBase && !allowedOrigins.some(o => socketUrl.startsWith(o))) {
+      console.error('Blocked socket connection to untrusted origin:', socketUrl);
+      return;
+    }
+    socketRef.current = io(`${socketUrl}/notifications`, {
       auth: { userId: user.id, role: user.role },
       transports: ['websocket', 'polling'],
     });

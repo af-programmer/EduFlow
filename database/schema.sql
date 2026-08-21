@@ -88,9 +88,10 @@ CREATE TABLE IF NOT EXISTS students (
   phone_mother   VARCHAR(20)  DEFAULT NULL,
   phone_home     VARCHAR(20)  DEFAULT NULL,
   parent_email   VARCHAR(150) DEFAULT NULL,
-  is_active      BOOLEAN DEFAULT TRUE,
-  created_at     TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at     TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  is_active        BOOLEAN DEFAULT TRUE,
+  graduation_year  INT DEFAULT NULL,
+  created_at       TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at       TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (class_id) REFERENCES classes(id) ON DELETE RESTRICT,
   CONSTRAINT chk_student_phone CHECK (
     phone_father IS NOT NULL OR phone_mother IS NOT NULL OR phone_home IS NOT NULL
@@ -178,6 +179,24 @@ CREATE TABLE IF NOT EXISTS print_files (
   FOREIGN KEY (print_request_id) REFERENCES print_requests(id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS grade_archives (
+  id           INT PRIMARY KEY AUTO_INCREMENT,
+  student_id   INT NOT NULL,
+  student_name VARCHAR(100) NOT NULL,
+  subject_id   INT NOT NULL,
+  subject_name VARCHAR(100) NOT NULL,
+  teacher_name VARCHAR(100) DEFAULT NULL,
+  exam_type    VARCHAR(50) NOT NULL,
+  grade        DECIMAL(5,2) NOT NULL,
+  max_grade    DECIMAL(5,2) NOT NULL DEFAULT 100,
+  date         DATE NOT NULL,
+  notes        TEXT DEFAULT NULL,
+  academic_year VARCHAR(9) NOT NULL,
+  archived_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE,
+  FOREIGN KEY (subject_id) REFERENCES subjects(id) ON DELETE RESTRICT
+);
+
 CREATE TABLE IF NOT EXISTS grades (
   id           INT PRIMARY KEY AUTO_INCREMENT,
   student_id   INT NOT NULL,
@@ -252,6 +271,16 @@ CREATE TABLE IF NOT EXISTS notification_reads (
   FOREIGN KEY (notification_id) REFERENCES notifications(id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS admin_otps (
+  id         INT PRIMARY KEY AUTO_INCREMENT,
+  user_id    INT NOT NULL UNIQUE,
+  otp_hash   VARCHAR(255) NOT NULL,
+  expires_at DATETIME NOT NULL,
+  used       BOOLEAN DEFAULT FALSE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS quotes (
   id         INT PRIMARY KEY AUTO_INCREMENT,
   role       VARCHAR(50) NOT NULL,
@@ -260,38 +289,18 @@ CREATE TABLE IF NOT EXISTS quotes (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-DROP PROCEDURE IF EXISTS _ci;
-DELIMITER $$
-CREATE PROCEDURE _ci(IN p_tbl VARCHAR(64), IN p_idx VARCHAR(64), IN p_sql TEXT)
-BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM information_schema.STATISTICS
-    WHERE TABLE_SCHEMA = DATABASE()
-      AND TABLE_NAME   = p_tbl
-      AND INDEX_NAME   = p_idx
-  ) THEN
-    SET @_s = p_sql;
-    PREPARE _st FROM @_s;
-    EXECUTE _st;
-    DEALLOCATE PREPARE _st;
-  END IF;
-END $$
-DELIMITER ;
-
-CALL _ci('users',           'idx_users_email',    'CREATE INDEX idx_users_email ON users(email)');
-CALL _ci('users',           'idx_users_role',      'CREATE INDEX idx_users_role ON users(role_id)');
-CALL _ci('print_requests',  'idx_pr_teacher',      'CREATE INDEX idx_pr_teacher ON print_requests(teacher_id)');
-CALL _ci('print_requests',  'idx_pr_status',       'CREATE INDEX idx_pr_status ON print_requests(status_id)');
-CALL _ci('print_requests',  'idx_pr_priority',     'CREATE INDEX idx_pr_priority ON print_requests(priority_id)');
-CALL _ci('print_requests',  'idx_pr_date',         'CREATE INDEX idx_pr_date ON print_requests(lesson_date)');
-CALL _ci('grades',          'idx_grades_student',  'CREATE INDEX idx_grades_student ON grades(student_id)');
-CALL _ci('grades',          'idx_grades_subject',  'CREATE INDEX idx_grades_subject ON grades(subject_id)');
-CALL _ci('grades',          'idx_grades_teacher',  'CREATE INDEX idx_grades_teacher ON grades(teacher_id)');
-CALL _ci('messages',        'idx_msg_recipient',   'CREATE INDEX idx_msg_recipient ON messages(recipient_id)');
-CALL _ci('messages',        'idx_msg_sender',      'CREATE INDEX idx_msg_sender ON messages(sender_id)');
-CALL _ci('notifications',   'idx_notif_user',      'CREATE INDEX idx_notif_user ON notifications(user_id)');
-CALL _ci('students',        'idx_students_class',  'CREATE INDEX idx_students_class ON students(class_id)');
-CALL _ci('teacher_library', 'idx_library_teacher', 'CREATE INDEX idx_library_teacher ON teacher_library(teacher_id)');
-CALL _ci('quotes',          'idx_quotes_role',     'CREATE INDEX idx_quotes_role ON quotes(role, is_active)');
-
-DROP PROCEDURE IF EXISTS _ci;
+CREATE INDEX idx_users_email    ON users(email);
+CREATE INDEX idx_users_role      ON users(role_id);
+CREATE INDEX idx_pr_teacher      ON print_requests(teacher_id);
+CREATE INDEX idx_pr_status       ON print_requests(status_id);
+CREATE INDEX idx_pr_priority     ON print_requests(priority_id);
+CREATE INDEX idx_pr_date         ON print_requests(lesson_date);
+CREATE INDEX idx_grades_student  ON grades(student_id);
+CREATE INDEX idx_grades_subject  ON grades(subject_id);
+CREATE INDEX idx_grades_teacher  ON grades(teacher_id);
+CREATE INDEX idx_msg_recipient   ON messages(recipient_id);
+CREATE INDEX idx_msg_sender      ON messages(sender_id);
+CREATE INDEX idx_notif_user      ON notifications(user_id);
+CREATE INDEX idx_students_class  ON students(class_id);
+CREATE INDEX idx_library_teacher ON teacher_library(teacher_id);
+CREATE INDEX idx_quotes_role     ON quotes(role, is_active);

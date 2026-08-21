@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
-    "db:init": "node database/init.js"
+    "db:init": "node init_db.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -21,6 +21,7 @@
     "morgan": "^1.11.0",
     "multer": "^1.4.5-lts.1",
     "mysql2": "^3.6.5",
+    "nodemailer": "^9.0.5",
     "pdfkit": "^0.14.0",
     "socket.io": "^4.6.2",
     "uuid": "^9.0.0",

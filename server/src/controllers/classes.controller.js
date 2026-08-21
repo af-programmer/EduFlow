@@ -51,4 +51,37 @@ const deleteStudent = asyncWrapper(async (req, res) => {
   res.json({ success: true });
 });
 
-module.exports = { getAll, getById, authorizeClassAccess, getStudents, getStudent, createStudent, updateStudent, deleteStudent };
+const requestOtp = asyncWrapper(async (req, res) => {
+  await classesService.generateOtp(req.user.id);
+  res.json({ success: true, message: 'OTP sent to your email.' });
+});
+
+const previewRollover = asyncWrapper(async (req, res) => {
+  const preview = await classesService.getRolloverPreview();
+  res.json({ success: true, data: preview });
+});
+
+const executeRollover = asyncWrapper(async (req, res) => {
+  const { otp, password, newYearClasses } = req.body;
+  if (!otp) return res.status(400).json({ success: false, message: 'OTP is required.' });
+  if (!password) return res.status(400).json({ success: false, message: 'Password is required.' });
+  const result = await classesService.executeRollover(req.user.id, otp, password, newYearClasses);
+  res.json({ success: true, data: result });
+});
+
+const getGraduates = asyncWrapper(async (req, res) => {
+  const graduates = await classesService.getGraduates();
+  res.json({ success: true, data: graduates });
+});
+
+
+const getArchivedGrades = asyncWrapper(async (req, res) => {
+  const grades = await classesService.getArchivedGrades(req.params.studentId);
+  res.json({ success: true, data: grades });
+});
+
+module.exports = {
+  getAll, getById, authorizeClassAccess, getStudents, getStudent,
+  createStudent, updateStudent, deleteStudent,
+  requestOtp, previewRollover, executeRollover, getArchivedGrades, getGraduates,
+};
