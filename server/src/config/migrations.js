@@ -22,6 +22,18 @@ async function tableExists(conn, name) {
   return rows.length > 0;
 }
 
+// Databases created before migrations existed may lack the tables and the column
+// that were added to the schema shortly before it became the baseline.
+async function completeLegacySchema(conn) {
+  for (const statement of readStatements(BASELINE)) {
+    if (/^CREATE TABLE IF NOT EXISTS\b/i.test(statement)) await conn.query(statement);
+  }
+  const [columns] = await conn.query("SHOW COLUMNS FROM students LIKE 'graduation_year'");
+  if (!columns.length) {
+    await conn.query('ALTER TABLE students ADD COLUMN graduation_year INT DEFAULT NULL AFTER is_active');
+  }
+}
+
 // Applies every migration that has not run yet, in file-name order.
 // A database created before migrations existed is recorded as being at the baseline.
 async function runMigrations(conn) {
@@ -34,6 +46,7 @@ async function runMigrations(conn) {
      )`
   );
   if (isLegacyDatabase) {
+    await completeLegacySchema(conn);
     await conn.query('INSERT IGNORE INTO schema_migrations (name) VALUES (?)', [BASELINE]);
   }
 

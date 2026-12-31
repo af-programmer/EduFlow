@@ -38,3 +38,17 @@ test('a database from before migrations keeps its data and skips the baseline', 
   assert.equal((await query("SELECT 1 FROM grades g JOIN school_years y ON y.id = g.school_year_id WHERE y.status = 'active'")).length, 1);
   assert.equal((await query('SELECT 1 FROM students')).length, 2);
 });
+
+test('a database that predates the archive, OTP and graduation fields is completed first', async () => {
+  await dropTestDatabase(conn);
+  conn = await createTestDatabase();
+  for (const statement of readStatements(FILES[0])) await conn.query(statement);
+  await conn.query('DROP TABLE grade_archives, admin_otps');
+  await conn.query('ALTER TABLE students DROP COLUMN graduation_year');
+
+  assert.deepEqual(await runMigrations(conn), FILES.slice(1));
+
+  await query('SELECT 1 FROM grade_archives');
+  await query('SELECT 1 FROM admin_otps');
+  await query('SELECT graduation_year FROM students');
+});
