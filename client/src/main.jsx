@@ -14,7 +14,7 @@ createRoot(document.getElementById('root')).render(
       <AuthProvider>
         <NotificationProvider>
           <AppRouter />
-          <Toaster position="top-right" toastOptions={toastOptions} />
+          <Toaster position="top-left" toastOptions={toastOptions} />
         </NotificationProvider>
       </AuthProvider>
     </BrowserRouter>

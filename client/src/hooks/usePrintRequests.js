@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { printRequestsApi } from '../api/printRequestsApi';
 import { useNotifications } from '../context/NotificationContext';
 import toast from 'react-hot-toast';
+import t from '../locales/he';
 
 export function useMyPrintRequests(params = {}) {
   const [data, setData] = useState([]);
@@ -69,10 +70,10 @@ export function useAllPrintRequests(filters = {}) {
   const updateStatus = async (id, status) => {
     try {
       await printRequestsApi.updateStatus(id, status);
-      toast.success('Status updated.');
+      toast.success(t.print.statusUpdated);
       fetch();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to update status.');
+      toast.error(err.message || t.print.statusFailed);
     }
   };
 

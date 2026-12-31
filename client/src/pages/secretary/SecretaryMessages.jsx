@@ -3,6 +3,7 @@ import { teachersApi } from '../../api/usersApi';
 import Button from '../../components/common/Button';
 import MessageInbox from '../../components/common/MessageInbox';
 import ComposeMessageModal from '../../components/common/ComposeMessageModal';
+import t from '../../locales/he';
 
 export default function SecretaryMessages() {
   const [showModal, setShowModal] = useState(false);
@@ -24,7 +25,7 @@ export default function SecretaryMessages() {
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <Button onClick={() => setShowModal(true)}>✉️ New Message</Button>
+        <Button onClick={() => setShowModal(true)}>✉️ {t.messages.new}</Button>
       </div>
 
       <MessageInbox refreshKey={inboxKey} />

@@ -1,10 +1,11 @@
 const { pool } = require('../config/db');
+const { ACTIVE_YEAR_ID } = require('./schoolYears.dal');
 const { buildUpdateClause } = require('../utils/buildUpdateClause');
 
 async function create({ student_id, subject_id, teacher_id, exam_type_id, grade, max_grade, date, notes }) {
   const [result] = await pool.query(
-    `INSERT INTO grades (student_id, subject_id, teacher_id, exam_type_id, grade, max_grade, date, notes)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO grades (student_id, subject_id, teacher_id, exam_type_id, grade, max_grade, date, notes, school_year_id)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ${ACTIVE_YEAR_ID})`,
     [student_id, subject_id, teacher_id, exam_type_id, grade, max_grade || 100, date, notes || null]
   );
   return result.insertId;
@@ -43,7 +44,7 @@ async function findByTeacher(teacherId, { classId, subjectId } = {}) {
     JOIN subjects sub  ON sub.id = g.subject_id
     JOIN classes cl    ON cl.id = s.class_id
     JOIN exam_types et ON et.id = g.exam_type_id
-    WHERE g.teacher_id = ?
+    WHERE g.teacher_id = ? AND g.school_year_id = ${ACTIVE_YEAR_ID}
   `;
   const params = [teacherId];
   if (classId)   { sql += ' AND cl.id = ?';       params.push(classId); }
@@ -60,20 +61,22 @@ async function findByStudent(studentId, teacherSubjectIds = null) {
      JOIN subjects sub  ON sub.id = g.subject_id
      JOIN users u       ON u.id  = g.teacher_id
      JOIN exam_types et ON et.id = g.exam_type_id
-     WHERE g.student_id = ?`;
+     WHERE g.student_id = ? AND g.school_year_id = ${ACTIVE_YEAR_ID}`;
   const params = [studentId];
-  if (teacherSubjectIds && teacherSubjectIds.length) {
-    sql += ` AND g.subject_id IN (${teacherSubjectIds.map(() => '?').join(',')})`;
-    params.push(...teacherSubjectIds);
+  if (teacherSubjectIds) {
+    if (!teacherSubjectIds.length) return [];
+    sql += ' AND g.subject_id IN (?)';
+    params.push(teacherSubjectIds);
   }
   sql += ' ORDER BY g.date DESC';
   const [rows] = await pool.query(sql, params);
   return rows;
 }
 
+// Grades of a closed year can no longer be changed.
 async function verifyTeacherOwnership(gradeId, teacherId) {
   const [rows] = await pool.query(
-    'SELECT id FROM grades WHERE id = ? AND teacher_id = ?',
+    `SELECT id FROM grades WHERE id = ? AND teacher_id = ? AND school_year_id = ${ACTIVE_YEAR_ID}`,
     [gradeId, teacherId]
   );
   return rows.length > 0;

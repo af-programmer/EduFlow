@@ -2,9 +2,9 @@ import { useState, useRef } from 'react';
 import useAuthStore from '../store/authStore';
 import apiFetch from '../api/apiFetch';
 import { usersApi } from '../api/usersApi';
+import { useFileUrl } from './useFileUrl';
 import toast from 'react-hot-toast';
-
-const API_BASE = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:5000' : '');
+import t from '../locales/he';
 
 export function useProfileModal(onClose) {
   const { user, updateUser } = useAuthStore();
@@ -16,14 +16,15 @@ export function useProfileModal(onClose) {
   const [avatarFile, setAvatarFile] = useState(null);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const fileInputRef = useRef(null);
+  const savedAvatar = useFileUrl(user?.avatar_url);
 
   async function handleSaveProfile(data) {
     setSaving(true);
     try {
       const res = await apiFetch.put('/users/me', { name: data.name, phone: data.phone, phone2: data.phone2 });
       updateUser({ name: res.data.data.name, phone: res.data.data.phone, phone2: res.data.data.phone2 });
-      toast.success('Profile updated!');
-    } catch (err) { toast.error(err.message || 'Failed to update profile.'); }
+      toast.success(t.profile.updated);
+    } catch (err) { toast.error(err.message || t.profile.updateFailed); }
     finally { setSaving(false); }
   }
 
@@ -43,8 +44,8 @@ export function useProfileModal(onClose) {
       const res = await usersApi.uploadAvatar(fd);
       updateUser({ avatar_url: res.data.data.avatar_url });
       setAvatarPreview(null); setAvatarFile(null);
-      toast.success('Profile photo updated!');
-    } catch (err) { toast.error(err.message || 'Failed to upload photo.'); }
+      toast.success(t.profile.photoUpdated);
+    } catch (err) { toast.error(err.message || t.profile.photoFailed); }
     finally { setUploadingAvatar(false); }
   }
 
@@ -54,19 +55,19 @@ export function useProfileModal(onClose) {
       await apiFetch.post('/auth/verify-password', { password: data.currentPassword });
       setCurrentPw(data.currentPassword); setPwStep(2);
     } catch (err) {
-      toast.error(err.status === 401 ? 'Current password is incorrect.' : err.message || 'Verification failed.');
+      toast.error(err.status === 401 ? t.profile.wrongPassword : err.message || t.profile.verifyFailed);
     } finally { setSaving(false); }
   }
 
   async function handleChangePassword(data) {
-    if (data.newPassword !== data.confirmPassword) { toast.error('Passwords do not match.'); return; }
+    if (data.newPassword !== data.confirmPassword) { toast.error(t.profile.passwordsMismatch); return; }
     setSaving(true);
     try {
       await apiFetch.put('/auth/change-password', { currentPassword: currentPw, newPassword: data.newPassword });
-      toast.success('Password changed successfully!'); setPwStep(1); setCurrentPw('');
+      toast.success(t.profile.passwordChanged); setPwStep(1); setCurrentPw('');
     } catch (err) {
-      if (err.status === 401) { toast.error('Current password is incorrect.'); setPwStep(1); setCurrentPw(''); }
-      else toast.error(err.message || 'Failed to change password.');
+      if (err.status === 401) { toast.error(t.profile.wrongPassword); setPwStep(1); setCurrentPw(''); }
+      else toast.error(err.message || t.profile.passwordFailed);
     } finally { setSaving(false); }
   }
 
@@ -77,7 +78,7 @@ export function useProfileModal(onClose) {
   return {
     user, tab, setTab, pwStep, setPwStep, saving, currentPw, setCurrentPw,
     avatarFile, uploadingAvatar, fileInputRef,
-    currentAvatar: avatarPreview || (user?.avatar_url ? `${API_BASE}${user.avatar_url}` : null),
+    currentAvatar: avatarPreview || savedAvatar,
     handleSaveProfile, handleAvatarChange, handleAvatarUpload, handleVerifyStep, handleChangePassword, handleClose,
   };
 }

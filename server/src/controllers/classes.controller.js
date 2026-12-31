@@ -1,5 +1,6 @@
 const classesService = require('../services/classes.service');
 const asyncWrapper = require('../utils/asyncWrapper');
+const t = require('../locales/he');
 
 const TEACHER_ROLES = ['teacher', 'Educator'];
 
@@ -23,7 +24,7 @@ const authorizeClassAccess = asyncWrapper(async (req, res, next) => {
       return next();
     }
   }
-  return res.status(403).json({ success: false, message: 'Access denied.' });
+  return res.status(403).json({ success: false, message: t.errors.accessDenied });
 });
 
 const getStudents = asyncWrapper(async (req, res) => {
@@ -51,4 +52,19 @@ const deleteStudent = asyncWrapper(async (req, res) => {
   res.json({ success: true });
 });
 
-module.exports = { getAll, getById, authorizeClassAccess, getStudents, getStudent, createStudent, updateStudent, deleteStudent };
+const getGraduates = asyncWrapper(async (req, res) => {
+  const graduates = await classesService.getFormerStudents();
+  res.json({ success: true, data: graduates });
+});
+
+
+const getArchivedGrades = asyncWrapper(async (req, res) => {
+  const grades = await classesService.getArchivedGrades(req.params.studentId);
+  res.json({ success: true, data: grades });
+});
+
+module.exports = {
+  getAll, getById, authorizeClassAccess, getStudents, getStudent,
+  createStudent, updateStudent, deleteStudent,
+  getArchivedGrades, getGraduates,
+};

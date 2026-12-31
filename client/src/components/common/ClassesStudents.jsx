@@ -4,6 +4,7 @@ import StudentForm from './StudentForm';
 import StudentTable from './StudentTable';
 import StudentGradesModal from './StudentGradesModal';
 import Spinner from './Spinner';
+import t from '../../locales/he';
 
 export default function ClassesStudents({ filterClassIds = null, readOnly = false }) {
   const { classes, selectedClass, students, loadingClasses, loadingStudents, showForm, setShowForm, editStudent, setEditStudent, gradesStudent, setGradesStudent, search, setSearch, loadStudents, handleSaved, printRoster } = useClassesStudents(filterClassIds);
@@ -16,16 +17,16 @@ export default function ClassesStudents({ filterClassIds = null, readOnly = fals
         {classes.map((cls) => (
           <div key={cls.id}
             className={`card p-3 transition-all ${selectedClass?.id === cls.id ? 'ring-2 ring-primary-400' : ''}`}>
-            <button onClick={() => loadStudents(cls)} className="w-full text-left">
+            <button onClick={() => loadStudents(cls)} className="w-full text-start">
               <p className="font-bold text-gray-900">{cls.name}</p>
-              <p className="text-xs text-gray-500">{cls.grade_level} · {cls.student_count} pupils</p>
+              <p className="text-xs text-gray-500">{cls.grade_level} · {cls.student_count} {t.students.students}</p>
             </button>
             {readOnly && (
               <Link
                 to={`/teacher/classes/${cls.id}/roster`}
                 className="mt-1.5 block text-xs text-primary-600 hover:text-primary-700"
               >
-                View Roster →
+                {t.classes.viewRoster} ←
               </Link>
             )}
           </div>
@@ -36,26 +37,26 @@ export default function ClassesStudents({ filterClassIds = null, readOnly = fals
         {!selectedClass ? (
           <div className="card p-12 text-center text-gray-400">
             <div className="text-5xl mb-3">🏫</div>
-            <p>Select a class to view students</p>
+            <p>{t.classes.selectToView}</p>
           </div>
         ) : (
           <>
             <div className="flex items-center justify-between gap-3">
-              <h3 className="font-bold text-gray-900 text-lg shrink-0">Class {selectedClass.name}</h3>
-              <input type="text" placeholder="Search by name, ID or student #…" value={search}
+              <h3 className="font-bold text-gray-900 text-lg shrink-0">{t.classes.named(selectedClass.name)}</h3>
+              <input type="text" placeholder={t.students.searchPlaceholder} value={search}
                 onChange={(e) => setSearch(e.target.value)} className="input flex-1 text-sm" />
               <div className="flex gap-2 shrink-0">
-                <button onClick={printRoster} className="btn-ghost text-sm">🖨️ Print Roster</button>
+                <button onClick={printRoster} className="btn-ghost text-sm">🖨️ {t.classes.printRoster}</button>
                 {!readOnly && (
                   <button onClick={() => { setShowForm(true); setEditStudent(null); }}
-                    className="btn-primary text-sm px-4 py-2">+ Add Student</button>
+                    className="btn-primary text-sm px-4 py-2">+ {t.students.add}</button>
                 )}
               </div>
             </div>
 
             {!readOnly && (showForm || editStudent) && (
               <div className="card p-5">
-                <h4 className="font-semibold text-gray-900 mb-4">{editStudent ? 'Edit Student' : 'Add New Student'}</h4>
+                <h4 className="font-semibold text-gray-900 mb-4">{editStudent ? t.students.editTitle : t.students.addTitle}</h4>
                 <StudentForm classId={selectedClass.id} student={editStudent} classes={classes}
                   onSave={handleSaved} onCancel={() => { setShowForm(false); setEditStudent(null); }} />
               </div>

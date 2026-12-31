@@ -1,24 +1,25 @@
-const { verifyToken } = require('../config/jwt');
+const authService = require('../services/auth.service');
 const AppError = require('../utils/AppError');
+const t = require('../locales/he');
 
-function authMiddleware(req, res, next) {
+async function authMiddleware(req, res, next) {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return next(new AppError('Access denied. No token provided.', 401));
+    return next(new AppError(t.errors.noToken, 401));
   }
 
-  const token = authHeader.split(' ')[1];
-
   try {
-    const decoded = verifyToken(token);
-    req.user = decoded;
+    req.user = await authService.authenticateToken(authHeader.split(' ')[1]);
     next();
   } catch (err) {
     if (err.name === 'TokenExpiredError') {
-      return next(new AppError('Token expired. Please login again.', 401));
+      return next(new AppError(t.errors.tokenExpired, 401));
     }
-    return next(new AppError('Invalid token.', 401));
+    if (err.name === 'JsonWebTokenError' || err.name === 'NotBeforeError') {
+      return next(new AppError(t.errors.invalidToken, 401));
+    }
+    next(err);
   }
 }
 

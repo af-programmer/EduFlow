@@ -7,3 +7,5 @@ build/
 server/logs/
 server/.env
 client/.env
+server/uploads/*
+!server/uploads/.gitkeep

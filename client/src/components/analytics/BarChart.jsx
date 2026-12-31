@@ -1,3 +1,5 @@
+import t from '../../locales/he';
+
 const CHART_WIDTH = 500;
 const CHART_HEIGHT = 180;
 const PAD_LEFT = 38;
@@ -13,7 +15,7 @@ export default function BarChart({ data, valueKey, labelKey, color, maxValue }) 
   const yTicks = [0, 25, 50, 75, 100];
 
   return (
-    <svg viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`} className="w-full" aria-label="bar chart">
+    <svg viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`} className="w-full" direction="ltr" aria-label={t.analytics.chartLabel}>
       {yTicks.map((pct) => {
         const y = PAD_TOP + CHART_INNER_H - (pct / 100) * CHART_INNER_H;
         const tickVal = Math.round((max * pct) / 100);

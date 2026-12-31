@@ -17,6 +17,7 @@ WORKDIR /app/server
 COPY server/package*.json ./
 RUN npm ci --omit=dev
 COPY server/ ./
+COPY database/migrations/ ../database/migrations/
 
 # Bring in the built client so Express can serve it as static files.
 COPY --from=client-build /app/client/dist ../client-dist
@@ -24,4 +25,4 @@ COPY --from=client-build /app/client/dist ../client-dist
 ENV NODE_ENV=production
 EXPOSE 5000
 
-CMD ["node", "server.js"]
+CMD ["sh", "-c", "node scripts/migrate.js && node server.js"]

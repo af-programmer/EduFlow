@@ -2,6 +2,7 @@ import { useEffect, useState, useMemo } from 'react';
 import analyticsApi from '../../api/analyticsApi';
 import BarChart from './BarChart';
 import ChartCard from './ChartCard';
+import t from '../../locales/he';
 
 export default function AdminAnalyticsDashboard() {
   const [grades, setGrades] = useState([]);
@@ -37,21 +38,21 @@ export default function AdminAnalyticsDashboard() {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-lg font-bold text-gray-900">Analytics Dashboard</h2>
+      <h2 className="text-lg font-bold text-gray-900">{t.analytics.title}</h2>
       <div className="grid lg:grid-cols-2 gap-6">
         <ChartCard
-          title="Grades Analytics" subtitle="Average grade (%) per class"
+          title={t.analytics.grades} subtitle={t.analytics.gradesHint}
           badge={avgGrade} badgeColor="text-indigo-600"
           loading={loadingGrades} error={errorGrades} empty={!grades.length}
           chart={<BarChart data={grades} valueKey="averageGrade" labelKey="className" color="#6366f1" maxValue={100} />}
-          footer={totalEntries > 0 ? `Based on ${totalEntries} grade entries across ${grades.length} classes` : null}
+          footer={totalEntries > 0 ? t.analytics.gradesFooter(totalEntries, grades.length) : null}
         />
         <ChartCard
-          title="Print Requests Analytics" subtitle="Request volume trend — last 6 months"
+          title={t.analytics.prints} subtitle={t.analytics.printsHint}
           badge={totalPrints} badgeColor="text-emerald-600"
           loading={loadingPrints} error={errorPrints} empty={!prints.length}
           chart={<BarChart data={prints} valueKey="requests" labelKey="month" color="#10b981" />}
-          footer={prints.length > 0 ? `Across ${prints.length} months tracked` : null}
+          footer={prints.length > 0 ? t.analytics.printsFooter(prints.length) : null}
         />
       </div>
     </div>

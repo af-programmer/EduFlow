@@ -3,6 +3,7 @@ import { usersApi, subjectsApi } from '../../api/usersApi';
 import Modal from '../common/Modal';
 import Button from '../common/Button';
 import toast from 'react-hot-toast';
+import t from '../../locales/he';
 
 const TEACHER_ROLES = ['teacher', 'Educator'];
 
@@ -40,10 +41,10 @@ export default function AssignModal({ user, classes, onClose }) {
       if (isTeacher) {
         await usersApi.assignSubjects(user.id, selectedSubjects);
       }
-      toast.success('Assignments saved!');
+      toast.success(t.users.assignmentsSaved);
       onClose();
     } catch {
-      toast.error('Failed to save assignments.');
+      toast.error(t.users.assignmentsFailed);
     } finally {
       setSubmitting(false);
     }
@@ -56,10 +57,10 @@ export default function AssignModal({ user, classes, onClose }) {
   const isTeacher = TEACHER_ROLES.includes(user?.role);
 
   return (
-    <Modal isOpen={!!user} onClose={onClose} title={`Assign to ${user?.name}`} size="lg">
+    <Modal isOpen={!!user} onClose={onClose} title={t.users.assignTo(user?.name)} size="lg">
       <div className="space-y-5">
         <div>
-          <p className="label mb-2">Classes</p>
+          <p className="label mb-2">{t.nav.classes}</p>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {classes.map((c) => (
               <label key={c.id} className="flex items-center gap-2 cursor-pointer">
@@ -71,7 +72,7 @@ export default function AssignModal({ user, classes, onClose }) {
         </div>
         {isTeacher && (
           <div>
-            <p className="label mb-2">Homeroom Classes (כיתות חינוך)</p>
+            <p className="label mb-2">{t.users.homeroomClasses}</p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {classes.map((c) => (
                 <label key={c.id} className="flex items-center gap-2 cursor-pointer">
@@ -84,7 +85,7 @@ export default function AssignModal({ user, classes, onClose }) {
         )}
         {isTeacher && (
           <div>
-            <p className="label mb-2">Subjects (מקצועות)</p>
+            <p className="label mb-2">{t.subjects.subjects}</p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {subjects.map((s) => (
                 <label key={s.id} className="flex items-center gap-2 cursor-pointer">
@@ -96,8 +97,8 @@ export default function AssignModal({ user, classes, onClose }) {
           </div>
         )}
         <div className="flex gap-3 justify-end">
-          <Button variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button onClick={saveAssign} loading={submitting}>Save Assignments</Button>
+          <Button variant="secondary" onClick={onClose}>{t.common.cancel}</Button>
+          <Button onClick={saveAssign} loading={submitting}>{t.users.saveAssignments}</Button>
         </div>
       </div>
     </Modal>

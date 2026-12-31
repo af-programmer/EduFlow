@@ -1,4 +1,5 @@
 import Badge from '../common/Badge';
+import t from '../../locales/he';
 
 export default function TeacherProfileCard({ profile }) {
   return (
@@ -15,15 +16,15 @@ export default function TeacherProfileCard({ profile }) {
           </div>
           <div className="flex flex-col gap-2">
             {profile.role === 'Educator'
-              ? <Badge label="EDUCATOR" variant="Educator" />
-              : <Badge label="Professional Teacher" variant="professional_teacher" />}
-            {profile.is_blocked && <Badge label="Blocked" variant="urgent" />}
-            {!profile.is_active && <Badge label="Inactive" variant="pending" />}
+              ? <Badge label={t.roles.Educator} variant="Educator" />
+              : <Badge label={t.roles.teacher} variant="professional_teacher" />}
+            {!!profile.is_suspended && <Badge label={t.users.suspended} variant="urgent" />}
+            {!profile.is_active && <Badge label={t.users.inactive} variant="pending" />}
           </div>
         </div>
         <div className="mt-4 grid sm:grid-cols-2 gap-3">
           <div>
-            <p className="text-xs font-semibold text-gray-500 uppercase mb-1">Classes</p>
+            <p className="text-xs font-semibold text-gray-500 uppercase mb-1">{t.nav.classes}</p>
             <div className="flex flex-wrap gap-1">
               {profile.classes?.map((c) => (
                 <span key={c.id} className="text-xs bg-blue-100 text-blue-700 rounded-full px-2 py-0.5">
@@ -33,7 +34,7 @@ export default function TeacherProfileCard({ profile }) {
             </div>
           </div>
           <div>
-            <p className="text-xs font-semibold text-gray-500 uppercase mb-1">Subjects</p>
+            <p className="text-xs font-semibold text-gray-500 uppercase mb-1">{t.subjects.subjects}</p>
             <div className="flex flex-wrap gap-1">
               {profile.subjects?.map((s) => (
                 <span key={s.id} className="text-xs bg-green-100 text-green-700 rounded-full px-2 py-0.5">

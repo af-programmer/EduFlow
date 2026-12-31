@@ -4,6 +4,7 @@ import { teachersApi } from '../../api/usersApi';
 import Spinner from '../../components/common/Spinner';
 import Badge from '../../components/common/Badge';
 import Pagination from '../../components/common/Pagination';
+import t from '../../locales/he';
 
 export default function TeachersList() {
   const [teachers, setTeachers] = useState([]);
@@ -32,7 +33,7 @@ export default function TeachersList() {
           value={search}
           onChange={(e) => { setSearch(e.target.value); setPage(1); }}
           className="input max-w-md"
-          placeholder="Search teachers by name or email..."
+          placeholder={t.users.searchTeachers}
         />
       </div>
 
@@ -59,10 +60,10 @@ export default function TeachersList() {
                     <p className="text-sm text-gray-500 truncate">{teacher.email}</p>
                     <div className="mt-2 flex flex-wrap gap-1">
                       {teacher.role === 'Educator'
-                        ? <Badge label="EDUCATOR" variant="Educator" />
-                        : <Badge label="Professional Teacher" variant="professional_teacher" />}
-                      {teacher.is_blocked && <Badge label="Blocked" variant="urgent" />}
-                      {!teacher.is_active && <Badge label="Inactive" variant="pending" />}
+                        ? <Badge label={t.roles.Educator} variant="Educator" />
+                        : <Badge label={t.roles.teacher} variant="professional_teacher" />}
+                      {!!teacher.is_suspended && <Badge label={t.users.suspended} variant="urgent" />}
+                      {!teacher.is_active && <Badge label={t.users.inactive} variant="pending" />}
                     </div>
                   </div>
                 </div>
@@ -73,7 +74,7 @@ export default function TeachersList() {
           {teachers.length === 0 && (
             <div className="text-center py-16 card text-gray-400">
               <div className="text-5xl mb-3">👩‍🏫</div>
-              <p>No teachers found</p>
+              <p>{t.users.noTeachers}</p>
             </div>
           )}
 

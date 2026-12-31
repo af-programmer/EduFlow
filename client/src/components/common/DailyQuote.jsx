@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import apiFetch from '../../api/apiFetch';
+import t from '../../locales/he';
 
 export default function DailyQuote({ role }) {
   const [quote, setQuote] = useState(null);
@@ -21,15 +22,15 @@ export default function DailyQuote({ role }) {
   if (loading || !quote) return null;
 
   return (
-    <div className="card p-5 bg-white border-r-4 border-primary-400 flex items-start gap-4" dir="rtl">
+    <div className="card p-5 bg-white border-s-4 border-primary-400 flex items-start gap-4">
       <span className="text-3xl mt-0.5">💡</span>
       <div className="flex-1 min-w-0">
-        <p className="text-xs font-semibold text-primary-600 uppercase tracking-wide mb-1">Quote of the Day</p>
+        <p className="text-xs font-semibold text-primary-600 uppercase tracking-wide mb-1">{t.quotes.title}</p>
         <p className="text-gray-800 font-medium leading-relaxed text-sm">"{quote.text}"</p>
       </div>
       <button
         onClick={fetchRandom}
-        title="Give me another quote"
+        title={t.quotes.another}
         className="shrink-0 text-primary-500 hover:text-primary-700 transition-colors text-xl mt-0.5"
       >
         🔄

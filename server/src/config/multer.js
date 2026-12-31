@@ -2,6 +2,7 @@ const multer = require('multer');
 const path = require('path');
 const { v4: uuidv4 } = require('uuid');
 const fs = require('fs');
+const t = require('../locales/he');
 
 const UPLOAD_DIR = path.join(__dirname, '../../', process.env.UPLOAD_DIR || 'uploads');
 const MAX_SIZE = parseInt(process.env.UPLOAD_MAX_SIZE) || 100 * 1024 * 1024; // 100MB
@@ -37,7 +38,7 @@ const fileFilter = (req, file, cb) => {
   if (ALLOWED_MIME_TYPES.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new Error(`File type not allowed: ${file.mimetype}`), false);
+    cb(new Error(t.errors.fileTypeNotAllowed(file.mimetype)), false);
   }
 };
 

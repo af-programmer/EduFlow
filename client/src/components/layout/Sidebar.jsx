@@ -5,23 +5,27 @@ import useAuthStore from '../../store/authStore';
 import { useAuthActions } from '../../hooks/useAuth';
 import { sidebarColors } from '../../styles/variantClasses';
 import ProfileModal from '../common/ProfileModal';
+import Avatar from '../common/Avatar';
+import t from '../../locales/he';
 
 const navItems = {
   secretary: [
-    { to: '/secretary', label: 'Dashboard', icon: '🏠', end: true },
-    { to: '/secretary/print-center', label: 'Print Center', icon: '🖨️' },
-    { to: '/secretary/print-history', label: 'Print History', icon: '📋' },
-    { to: '/secretary/classes', label: 'Classes & Students', icon: '🏫' },
-    { to: '/secretary/teachers', label: 'Teachers', icon: '👩‍🏫' },
-    { to: '/secretary/messages', label: 'Messages', icon: '✉️' },
+    { to: '/secretary', label: t.nav.dashboard, icon: '🏠', end: true },
+    { to: '/secretary/print-center', label: t.nav.printCenter, icon: '🖨️' },
+    { to: '/secretary/print-history', label: t.nav.printHistory, icon: '📋' },
+    { to: '/secretary/classes', label: t.nav.classesStudents, icon: '🏫' },
+    { to: '/secretary/school-year', label: t.nav.schoolYear, icon: '🎓' },
+    { to: '/secretary/teachers', label: t.nav.teachers, icon: '👩‍🏫' },
+    { to: '/secretary/messages', label: t.nav.messages, icon: '✉️' },
   ],
   admin: [
-    { to: '/admin', label: 'Dashboard', icon: '🏠', end: true },
-    { to: '/admin/users', label: 'User Management', icon: '👥' },
-    { to: '/admin/staff', label: 'Staff', icon: '👩‍💼' },
-    { to: '/admin/classes', label: 'Classes', icon: '🏫' },
-    { to: '/admin/announcements', label: 'Announcements', icon: '📢' },
-    { to: '/admin/messages', label: 'Messages', icon: '✉️' },
+    { to: '/admin', label: t.nav.dashboard, icon: '🏠', end: true },
+    { to: '/admin/users', label: t.nav.userManagement, icon: '👥' },
+    { to: '/admin/staff', label: t.nav.staff, icon: '👩‍💼' },
+    { to: '/admin/classes', label: t.nav.classes, icon: '🏫' },
+    { to: '/admin/school-year', label: t.nav.schoolYear, icon: '🎓' },
+    { to: '/admin/announcements', label: t.nav.announcements, icon: '📢' },
+    { to: '/admin/messages', label: t.nav.messages, icon: '✉️' },
   ],
 };
 
@@ -33,16 +37,16 @@ export default function Sidebar({ mobileOpen, onClose }) {
   const isHomeroom = user?.role === 'Educator';
 
   const baseTeacherItems = [
-    { to: '/teacher', label: 'Dashboard', icon: '🏠', end: true },
-    { to: '/teacher/print-requests', label: 'Print Requests', icon: '🖨️' },
-    { to: '/teacher/new-print-request', label: 'New Request', icon: '➕' },
-    { to: '/teacher/library', label: 'My Library', icon: '📚' },
-    { to: '/teacher/grades', label: 'My Grades', icon: '📊' },
-    { to: '/teacher/messages', label: 'Messages', icon: '✉️' },
+    { to: '/teacher', label: t.nav.dashboard, icon: '🏠', end: true },
+    { to: '/teacher/print-requests', label: t.nav.printRequests, icon: '🖨️' },
+    { to: '/teacher/new-print-request', label: t.nav.newRequest, icon: '➕' },
+    { to: '/teacher/library', label: t.nav.myLibrary, icon: '📚' },
+    { to: '/teacher/grades', label: t.nav.myGrades, icon: '📊' },
+    { to: '/teacher/messages', label: t.nav.messages, icon: '✉️' },
   ];
 
   const teacherItems = isHomeroom
-    ? [...baseTeacherItems.slice(0, 4), { to: '/teacher/classes', label: 'My Classes', icon: '🏫' }, ...baseTeacherItems.slice(4)]
+    ? [...baseTeacherItems.slice(0, 4), { to: '/teacher/classes', label: t.nav.myClasses, icon: '🏫' }, ...baseTeacherItems.slice(4)]
     : baseTeacherItems;
 
   const isTeacher = user?.role === 'teacher' || user?.role === 'Educator';
@@ -54,7 +58,7 @@ export default function Sidebar({ mobileOpen, onClose }) {
         <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/20 font-bold text-lg">E</div>
         <div>
           <p className="font-bold text-base leading-none">EduFlow</p>
-          <p className="text-xs text-white/60 mt-0.5 capitalize">{isHomeroom ? 'Educator' : user?.role} Portal</p>
+          <p className="text-xs text-white/60 mt-0.5 capitalize">{t.app.portal(t.roles[user?.role] ?? '')}</p>
         </div>
       </div>
 
@@ -79,19 +83,9 @@ export default function Sidebar({ mobileOpen, onClose }) {
       <div className="px-3 py-4 border-t border-white/10">
         <button
           onClick={() => setProfileOpen(true)}
-          className="w-full flex items-center gap-3 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 mb-2 transition-all text-left"
+          className="w-full flex items-center gap-3 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 mb-2 transition-all text-start"
         >
-          {user?.avatar_url ? (
-            <img
-              src={`${import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:5000' : '')}${user.avatar_url}`}
-              alt={user.name}
-              className="h-8 w-8 rounded-full object-cover flex-shrink-0"
-            />
-          ) : (
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 font-semibold text-sm flex-shrink-0">
-              {user?.name?.[0]?.toUpperCase()}
-            </div>
-          )}
+          <Avatar user={user} className="h-8 w-8 rounded-full flex-shrink-0" fallbackClassName="bg-white/20 text-sm" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium truncate">{user?.name}</p>
             <p className="text-xs text-white/60 truncate">{user?.email}</p>
@@ -101,7 +95,7 @@ export default function Sidebar({ mobileOpen, onClose }) {
           onClick={logout}
           className="w-full flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-white/70 hover:bg-white/10 hover:text-white transition-all"
         >
-          <span>🚪</span> Logout
+          <span>🚪</span> {t.nav.logout}
         </button>
       </div>
     </div>
@@ -109,7 +103,7 @@ export default function Sidebar({ mobileOpen, onClose }) {
 
   return (
     <>
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:z-50">
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:start-0 lg:z-50">
         <SidebarContent />
       </aside>
       {mobileOpen && (

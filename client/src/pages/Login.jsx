@@ -4,10 +4,11 @@ import { z } from 'zod';
 import { useState } from 'react';
 import { useAuthActions } from '../hooks/useAuth';
 import Button from '../components/common/Button';
+import t from '../locales/he';
 
 const schema = z.object({
-  email: z.string().email('Please enter a valid email.'),
-  password: z.string().min(1, 'Password is required.'),
+  email: z.string().email(t.auth.invalidEmail),
+  password: z.string().min(1, t.auth.passwordRequired),
 });
 
 export default function Login() {
@@ -45,12 +46,12 @@ export default function Login() {
             E
           </div>
           <h1 className="text-3xl font-bold text-white">EduFlow</h1>
-          <p className="text-white/60 mt-2">School Management & Print Automation</p>
+          <p className="text-white/60 mt-2">{t.app.tagline}</p>
         </div>
 
         {/* Card */}
         <div className="bg-white rounded-2xl shadow-2xl p-8">
-          <h2 className="text-xl font-semibold text-gray-900 mb-6">Sign in to your account</h2>
+          <h2 className="text-xl font-semibold text-gray-900 mb-6">{t.auth.signInTitle}</h2>
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             {loginError && (
@@ -60,7 +61,7 @@ export default function Login() {
               </div>
             )}
             <div>
-              <label className="label">Email Address</label>
+              <label className="label">{t.auth.email}</label>
               <input
                 {...register('email')}
                 type="email"
@@ -72,7 +73,7 @@ export default function Login() {
             </div>
 
             <div>
-              <label className="label">Password</label>
+              <label className="label">{t.auth.password}</label>
               <input
                 {...register('password')}
                 type="password"
@@ -84,7 +85,7 @@ export default function Login() {
             </div>
 
             <Button type="submit" loading={loading} className="w-full mt-2">
-              Sign In
+              {t.auth.signIn}
             </Button>
           </form>
         </div>

@@ -1,16 +1,17 @@
 const bcrypt = require('bcryptjs');
 const usersDAL = require('../dal/users.dal');
-const { signToken } = require('../config/jwt');
+const { signToken, verifyToken } = require('../config/jwt');
 const AppError = require('../utils/AppError');
+const t = require('../locales/he');
 
 async function login(email, password) {
   const user = await usersDAL.findByEmail(email);
-  if (!user) throw new AppError('Invalid email or password.', 401);
-  if (user.is_suspended) throw new AppError('Your account has been suspended. Contact an administrator.', 403);
-  if (!user.is_active)   throw new AppError('Your account is inactive. Contact an administrator.', 403);
+  if (!user) throw new AppError(t.errors.wrongCredentials, 401);
+  if (user.is_suspended) throw new AppError(t.errors.accountSuspended, 403);
+  if (!user.is_active)   throw new AppError(t.errors.accountDisabled, 403);
 
   const passwordMatch = await bcrypt.compare(password, user.password_hash);
-  if (!passwordMatch) throw new AppError('Invalid email or password.', 401);
+  if (!passwordMatch) throw new AppError(t.errors.wrongCredentials, 401);
 
   const token = signToken({
     id: user.id, email: user.email, role: user.role, name: user.name,
@@ -30,7 +31,7 @@ async function login(email, password) {
 
 async function resetPassword(userId, newPassword) {
   const user = await usersDAL.findById(userId);
-  if (!user) throw new AppError('User not found.', 404);
+  if (!user) throw new AppError(t.errors.userNotFound, 404);
 
   const hash = await bcrypt.hash(newPassword, 12);
   await usersDAL.updatePassword(userId, hash);
@@ -38,10 +39,10 @@ async function resetPassword(userId, newPassword) {
 
 async function changePassword(userId, currentPassword, newPassword) {
   const hash = await usersDAL.findPasswordHash(userId);
-  if (!hash) throw new AppError('User not found.', 404);
+  if (!hash) throw new AppError(t.errors.userNotFound, 404);
 
   const match = await bcrypt.compare(currentPassword, hash);
-  if (!match) throw new AppError('Current password is incorrect.', 401);
+  if (!match) throw new AppError(t.errors.wrongCurrentPassword, 401);
 
   const newHash = await bcrypt.hash(newPassword, 12);
   await usersDAL.updatePassword(userId, newHash);
@@ -49,10 +50,19 @@ async function changePassword(userId, currentPassword, newPassword) {
 
 async function verifyPassword(userId, password) {
   const hash = await usersDAL.findPasswordHash(userId);
-  if (!hash) throw new AppError('User not found.', 404);
+  if (!hash) throw new AppError(t.errors.userNotFound, 404);
 
   const match = await bcrypt.compare(password, hash);
-  if (!match) throw new AppError('Current password is incorrect.', 401);
+  if (!match) throw new AppError(t.errors.wrongCurrentPassword, 401);
 }
 
-module.exports = { login, resetPassword, changePassword, verifyPassword };
+// Resolves a token to the user as they are now, so a suspension or a role
+// change takes effect immediately and not only when the token expires.
+async function authenticateToken(token) {
+  const { id } = verifyToken(token);
+  const user = await usersDAL.findById(id);
+  if (!user || user.is_suspended || !user.is_active) throw new AppError(t.errors.accountInactive, 401);
+  return { id: user.id, email: user.email, role: user.role, name: user.name };
+}
+
+module.exports = { authenticateToken, login, resetPassword, changePassword, verifyPassword };

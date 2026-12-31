@@ -12,7 +12,6 @@ export const printRequestsApi = {
     }),
   updateStatus: (id, status) =>
     apiFetch.patch(`/print-requests/${id}/status`, { status }),
-  getCoverUrl: (id) => `/api/print-requests/${id}/cover`,
   getCover: (id) => apiFetch.get(`/print-requests/${id}/cover`, { responseType: 'arraybuffer' }),
   delete: (id) => apiFetch.delete(`/print-requests/${id}`),
 };

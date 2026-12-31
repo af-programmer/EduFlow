@@ -3,6 +3,7 @@ const AppError = require('../utils/AppError');
 const fs = require('fs');
 const path = require('path');
 const { UPLOAD_DIR } = require('../config/multer');
+const t = require('../locales/he');
 
 async function getLibrary(teacherId) {
   const files = await libraryDAL.findByTeacher(teacherId);
@@ -16,7 +17,7 @@ async function getLibrary(teacherId) {
 }
 
 async function addFile(teacherId, { subject_id, description }, file) {
-  if (!file) throw new AppError('No file uploaded.', 400);
+  if (!file) throw new AppError(t.errors.noFileUploaded, 400);
   const id = await libraryDAL.create({
     teacher_id: teacherId,
     subject_id: subject_id || null,
@@ -31,26 +32,32 @@ async function addFile(teacherId, { subject_id, description }, file) {
 
 async function updateFile(teacherId, fileId, fields) {
   const file = await libraryDAL.findById(fileId);
-  if (!file) throw new AppError('File not found.', 404);
-  if (file.teacher_id !== teacherId) throw new AppError('Access denied.', 403);
+  if (!file) throw new AppError(t.errors.fileNotFound, 404);
+  if (file.teacher_id !== teacherId) throw new AppError(t.errors.accessDenied, 403);
   await libraryDAL.update(fileId, fields);
   return libraryDAL.findById(fileId);
 }
 
+function safeFilePath(storedName) {
+  const resolved = path.resolve(UPLOAD_DIR, storedName);
+  if (!resolved.startsWith(path.resolve(UPLOAD_DIR))) throw new AppError(t.errors.invalidFilePath, 400);
+  return resolved;
+}
+
 async function deleteFile(teacherId, fileId) {
   const file = await libraryDAL.findById(fileId);
-  if (!file) throw new AppError('File not found.', 404);
-  if (file.teacher_id !== teacherId) throw new AppError('Access denied.', 403);
-  const filePath = path.join(UPLOAD_DIR, file.stored_name);
+  if (!file) throw new AppError(t.errors.fileNotFound, 404);
+  if (file.teacher_id !== teacherId) throw new AppError(t.errors.accessDenied, 403);
+  const filePath = safeFilePath(file.stored_name);
   if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
   await libraryDAL.remove(fileId);
 }
 
 async function getFileForDownload(teacherId, fileId) {
   const file = await libraryDAL.findById(fileId);
-  if (!file) throw new AppError('File not found.', 404);
-  if (file.teacher_id !== teacherId) throw new AppError('Access denied.', 403);
-  return { filePath: path.join(UPLOAD_DIR, file.stored_name), original_name: file.original_name };
+  if (!file) throw new AppError(t.errors.fileNotFound, 404);
+  if (file.teacher_id !== teacherId) throw new AppError(t.errors.accessDenied, 403);
+  return { filePath: safeFilePath(file.stored_name), original_name: file.original_name };
 }
 
 module.exports = { getLibrary, addFile, updateFile, deleteFile, getFileForDownload };

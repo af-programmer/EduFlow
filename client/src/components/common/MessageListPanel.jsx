@@ -1,17 +1,18 @@
-import { format } from 'date-fns';
 import clsx from 'clsx';
+import t from '../../locales/he';
+import { formatShortDate } from '../../utils/formatDate';
 
 export default function MessageListPanel({ messages, selectedId, onSelect, onDeleteMessage }) {
   const unreadCount = messages.filter((m) => !m.is_read).length;
   return (
     <div className="card overflow-hidden">
       <div className="px-4 py-3 border-b border-gray-100 font-semibold text-gray-900">
-        Inbox ({unreadCount} unread)
+        {t.messages.inbox(unreadCount)}
       </div>
       {messages.length === 0 ? (
         <div className="text-center py-12 text-gray-400">
           <div className="text-3xl mb-2">📭</div>
-          <p>No messages</p>
+          <p>{t.messages.none}</p>
         </div>
       ) : (
         <ul className="divide-y divide-gray-50 max-h-[60vh] overflow-y-auto">
@@ -27,13 +28,13 @@ export default function MessageListPanel({ messages, selectedId, onSelect, onDel
                   <p className="text-xs text-gray-500 truncate">{msg.subject || msg.body}</p>
                 </div>
                 <div className="flex-shrink-0 flex flex-col items-end gap-1">
-                  <p className="text-xs text-gray-400">{format(new Date(msg.created_at), 'dd MMM')}</p>
+                  <p className="text-xs text-gray-400">{formatShortDate(msg.created_at)}</p>
                   <div className="flex items-center gap-1">
                     {!msg.is_read && <span className="h-2 w-2 rounded-full bg-blue-500" />}
                     <button
                       onClick={(e) => { e.stopPropagation(); onDeleteMessage(msg); }}
                       className="opacity-0 group-hover:opacity-100 text-gray-300 hover:text-red-500 transition-all text-xs px-1"
-                      title="Delete"
+                      title={t.common.delete}
                     >🗑</button>
                   </div>
                 </div>

@@ -3,7 +3,9 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { usersApi } from '../../api/usersApi';
 import Spinner from '../../components/common/Spinner';
 import Badge from '../../components/common/Badge';
+import Avatar from '../../components/common/Avatar';
 import Pagination from '../../components/common/Pagination';
+import t from '../../locales/he';
 
 export default function StaffList() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -63,18 +65,18 @@ export default function StaffList() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="input max-w-xs"
-          placeholder="Search by name or email..."
+          placeholder={t.users.searchStaff}
         />
         <select
           value={roleFilter}
           onChange={(e) => setRoleFilter(e.target.value)}
           className="input w-auto"
         >
-          <option value="">All Staff</option>
-          <option value="all_teachers">All Teachers</option>
-          <option value="teacher">Professional Teachers</option>
-          <option value="Educator">Edocators</option>
-          <option value="secretary">Secretaries</option>
+          <option value="">{t.users.allStaff}</option>
+          <option value="all_teachers">{t.users.allTeachers}</option>
+          <option value="teacher">{t.users.professionalTeachers}</option>
+          <option value="Educator">{t.users.educators}</option>
+          <option value="secretary">{t.users.secretaries}</option>
         </select>
       </div>
 
@@ -88,23 +90,18 @@ export default function StaffList() {
                 className="card p-5 hover:shadow-md transition-shadow group"
               >
                 <div className="flex items-start gap-4">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-100 text-primary-700 font-bold text-xl flex-shrink-0 overflow-hidden">
-                    {u.avatar_url
-                      ? <img src={`${import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:5000' : '')}${u.avatar_url}`} alt={u.name} className="h-full w-full object-cover" />
-                      : u.name?.[0]?.toUpperCase()
-                    }
-                  </div>
+                  <Avatar user={u} className="h-12 w-12 rounded-xl flex-shrink-0" fallbackClassName="bg-primary-100 text-primary-700 text-xl" />
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold text-gray-900 group-hover:text-primary-600 transition-colors">{u.name}</p>
                     <p className="text-sm text-gray-500 truncate">{u.email}</p>
                     <div className="mt-2 flex flex-wrap gap-1">
                       {u.role === 'Educator'
-                        ? <Badge label="EDUCATOR" variant="Educator" />
+                        ? <Badge label={t.roles.Educator} variant="Educator" />
                         : u.role === 'teacher'
-                          ? <Badge label="Professional Teacher" variant="professional_teacher" />
-                          : <Badge label={u.role.charAt(0).toUpperCase() + u.role.slice(1)} variant={u.role} />}
-                      {u.is_blocked  && <Badge label="Blocked"   variant="urgent"  />}
-                      {!u.is_active  && <Badge label="Inactive"  variant="pending" />}
+                          ? <Badge label={t.roles.teacher} variant="professional_teacher" />
+                          : <Badge label={t.roles[u.role]} variant={u.role} />}
+                      {!!u.is_suspended && <Badge label={t.users.suspended}   variant="urgent"  />}
+                      {!u.is_active  && <Badge label={t.users.inactive}  variant="pending" />}
                     </div>
                   </div>
                 </div>
@@ -114,7 +111,7 @@ export default function StaffList() {
           {users.length === 0 && (
             <div className="text-center py-16 card text-gray-400">
               <div className="text-5xl mb-3">👥</div>
-              <p>No staff found</p>
+              <p>{t.users.noStaff}</p>
             </div>
           )}
           <Pagination pagination={pagination} onPageChange={setPage} />

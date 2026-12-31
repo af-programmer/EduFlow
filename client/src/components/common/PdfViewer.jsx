@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import t from '../../locales/he';
 
-export default function PdfViewer({ url, blobData, title = 'Document', onClose }) {
+export default function PdfViewer({ url, blobData, title = t.files.document, onClose }) {
   const [objectUrl, setObjectUrl] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -41,13 +42,13 @@ export default function PdfViewer({ url, blobData, title = 'Document', onClose }
               download={title}
               className="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/10 hover:bg-white/20 transition-colors"
             >
-              Download
+              {t.common.download}
             </a>
           )}
           <button
             onClick={onClose}
             className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition-colors"
-            aria-label="Close viewer"
+            aria-label={t.files.closeViewer}
           >
             <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -62,17 +63,17 @@ export default function PdfViewer({ url, blobData, title = 'Document', onClose }
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
             </svg>
-            Loading document…
+            {t.files.loading}
           </div>
         )}
         {error ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 text-white">
             <span className="text-5xl">⚠️</span>
-            <p className="text-lg font-medium">Unable to load document</p>
+            <p className="text-lg font-medium">{t.files.loadFailed}</p>
             {src && (
               <a href={src} target="_blank" rel="noopener noreferrer"
                 className="px-4 py-2 rounded-lg bg-white/20 hover:bg-white/30 transition-colors text-sm">
-                Open in new tab
+                {t.files.openInNewTab}
               </a>
             )}
           </div>

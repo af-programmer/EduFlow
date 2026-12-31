@@ -1,9 +1,11 @@
 const mysql = require('mysql2/promise');
 const path = require('path');
 const fs = require('fs');
-require('dotenv').config({ path: path.join(__dirname, '../.env') });
+const { runMigrations } = require('./src/config/migrations');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const DB_NAME = process.env.DB_NAME || 'eduflow';
+const DB_DIR = path.join(__dirname, '../database');
 
 async function initDatabase() {
   const rootConn = await mysql.createConnection({
@@ -29,27 +31,18 @@ async function initDatabase() {
     multipleStatements: true,
   });
 
-  console.log('Running schema...');
-  const schema = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8')
-    .replace(/^CREATE\s+DATABASE\b.*?;\n?/gim, '')
-    .replace(/^USE\s+\S+\s*;\n?/gim, '');
-
-  await conn.query(schema);
+  console.log('Running migrations...');
+  await runMigrations(conn);
   console.log('✅ Schema applied.');
 
   console.log('Running seed data...');
-  const seed = fs.readFileSync(path.join(__dirname, 'seed.sql'), 'utf8')
+  const seed = fs.readFileSync(path.join(DB_DIR, 'seed_full.sql'), 'utf8')
     .replace(/^USE\s+\S+\s*;\n?/gim, '');
-
   await conn.query(seed);
   console.log('✅ Seed data applied.');
 
   await conn.end();
-
-  console.log('\n🎉 Database ready! Demo accounts:');
-  console.log('   admin@gmail.com      | Password123!');
-  console.log('   secretary@gmail.com  | Password123!');
-  console.log('   teacher1@gmail.com   | Password123!');
+  console.log('\n🎉 Database ready! Login with the accounts defined in seed_full.sql');
   console.log('\nRun: npm run dev\n');
 }
 

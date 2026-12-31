@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import AnnouncementForm from '../../components/announcements/AnnouncementForm';
+import t from '../../locales/he';
 
 const PAGE_SIZE = 7;
 
@@ -25,14 +26,14 @@ export default function Announcements() {
       <AnnouncementForm onSent={handleSent} />
       {sentLog.length > 0 && (
         <div className="card p-5">
-          <p className="label mb-3">📋 Sent Notifications</p>
+          <p className="label mb-3">📋 {t.announcements.sentLog}</p>
           <ul className="space-y-2">
             {visible.map((item, i) => (
               <li key={i} className="flex items-center justify-between text-sm bg-gray-50 rounded-lg px-4 py-2">
                 <div>
                   <span className="font-medium text-gray-900">{item.title}</span>
-                  <span className="ml-2 text-xs text-gray-400">→ {item.target}</span>
-                  <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-primary-100 text-primary-700">🔔</span>
+                  <span className="ms-2 text-xs text-gray-400">← {t.recipients[item.target] ?? item.target}</span>
+                  <span className="ms-2 text-xs px-2 py-0.5 rounded-full bg-primary-100 text-primary-700">🔔</span>
                 </div>
                 <span className="text-xs text-gray-400">{item.sentAt}</span>
               </li>
@@ -43,7 +44,7 @@ export default function Announcements() {
               onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
               className="mt-3 w-full text-sm text-primary-600 hover:text-primary-800 font-medium py-2 border border-primary-200 rounded-lg hover:bg-primary-50 transition-colors"
             >
-              Load More ({sentLog.length - visibleCount} remaining)
+              {t.common.loadMoreCount(sentLog.length - visibleCount)}
             </button>
           )}
         </div>

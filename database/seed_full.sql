@@ -24,7 +24,13 @@ TRUNCATE TABLE teacher_library;
 TRUNCATE TABLE students;
 TRUNCATE TABLE user_credentials;
 TRUNCATE TABLE users;
+TRUNCATE TABLE student_enrollments;
+TRUNCATE TABLE rollover_plan_students;
+TRUNCATE TABLE rollover_plan_classes;
+TRUNCATE TABLE rollover_plans;
+TRUNCATE TABLE cohorts;
 TRUNCATE TABLE classes;
+TRUNCATE TABLE school_years;
 TRUNCATE TABLE subjects;
 TRUNCATE TABLE exam_types;
 TRUNCATE TABLE print_statuses;
@@ -41,71 +47,74 @@ ALTER TABLE quotes MODIFY role VARCHAR(50) NOT NULL;
 INSERT INTO roles (name) VALUES ('admin'), ('secretary'), ('teacher'), ('Educator');
 
 INSERT INTO grade_levels (code, label) VALUES
-  ('9','9th Grade'), ('10','10th Grade'),
-  ('11','11th Grade'), ('12','12th Grade');
+  ('9','כיתה ט׳'), ('10','כיתה י׳'),
+  ('11','כיתה י״א'), ('12','כיתה י״ב');
 
 INSERT INTO print_priorities (code, label, sort_order) VALUES
-  ('normal','Normal',3), ('important','Important',2), ('urgent','Urgent',1);
+  ('normal','רגילה',3), ('important','חשובה',2), ('urgent','דחופה',1);
 
 INSERT INTO print_statuses (code, label, sort_order) VALUES
-  ('pending','Pending',1), ('in_progress','In Progress',2),
-  ('printed','Printed',3), ('completed','Completed',4);
+  ('pending','ממתינה',1), ('in_progress','בטיפול',2),
+  ('printed','הודפסה',3), ('completed','הושלמה',4);
 
 INSERT INTO exam_types (code, label) VALUES
-  ('quiz','Quiz'), ('test','Test'),
-  ('midterm','Midterm Exam'), ('final','Final Exam'), ('homework','Homework');
+  ('quiz','בוחן'), ('test','מבחן'),
+  ('midterm','מבחן מחצית'), ('final','מבחן מסכם'), ('homework','שיעורי בית');
 
 -- ── Quotes ────────────────────────────────────────────────────
 INSERT INTO quotes (role, text) VALUES
-  ('admin','Leadership is not about rank or title — it is about influence, impact, and the inspiration you spark in others.'),
-  ('admin','Education is not the filling of a vessel, but the kindling of a flame.'),
-  ('admin','A great principal builds people, not just systems.'),
-  ('admin','Vision without action is merely a dream. Vision combined with action can change reality.'),
-  ('admin','Organizational culture is rebuilt every day through respect, listening, and personal example.'),
-  ('teacher','Every child needs at least one adult who believes in them unconditionally.'),
-  ('teacher','A mediocre teacher tells. A good teacher explains. An exceptional teacher inspires.'),
-  ('teacher','The influence of a great teacher echoes forever — you can never know where it ends.'),
-  ('teacher','Teaching is not my profession — teaching is my purpose.'),
-  ('teacher','The words you say to a student today become the inner voice they carry tomorrow.'),
-  ('teacher','Patience is the root of all pedagogical success; the seeds you plant today may bloom years from now.'),
-  ('Educator','A homeroom teacher is the steady heart of a classroom — the one who knows every student by name.'),
-  ('Educator','The best educators shape a community, not just a curriculum.'),
-  ('Educator','Homeroom care is where school becomes more than lessons — it becomes belonging.'),
-  ('Educator','Every student needs a consistent adult who sees their potential and holds them accountable.'),
-  ('secretary','A smile and a kind word are the keys that open every door in a school.'),
-  ('secretary','Order and organisation are the foundation on which great educational work grows.'),
-  ('secretary','The small details are the ones that create the big, successful picture.'),
-  ('secretary','Where there is order, there is room to grow.');
+  ('admin','מנהיגות אינה תפקיד או תואר, אלא השפעה והשראה.'),
+  ('admin','חינוך אינו מילוי של כלי, אלא הדלקה של להבה.'),
+  ('admin','מנהלת טובה בונה אנשים, לא רק מערכות.'),
+  ('admin','חזון בלי מעשה הוא רק חלום. חזון עם מעשה יכול לשנות מציאות.'),
+  ('admin','תרבות ארגונית נבנית כל יום מחדש, בכבוד, בהקשבה ובדוגמה אישית.'),
+  ('teacher','כל ילד צריך לפחות מבוגר אחד שמאמין בו ללא תנאי.'),
+  ('teacher','מורה בינונית מספרת. מורה טובה מסבירה. מורה יוצאת דופן מעוררת השראה.'),
+  ('teacher','השפעתה של מורה טובה נמשכת לעד. אי אפשר לדעת היכן היא נגמרת.'),
+  ('teacher','הוראה היא לא רק מקצוע, היא ייעוד.'),
+  ('teacher','המילים שנאמרות לתלמיד היום הופכות לקול הפנימי שלו מחר.'),
+  ('teacher','סבלנות היא שורש ההצלחה בחינוך. הזרעים של היום יפרחו אולי רק בעוד שנים.'),
+  ('Educator','מחנכת היא הלב היציב של הכיתה, זו שמכירה כל תלמיד בשמו.'),
+  ('Educator','מחנכות טובות בונות קהילה, לא רק תוכנית לימודים.'),
+  ('Educator','בכיתת החינוך בית הספר הופך מאוסף שיעורים לתחושת שייכות.'),
+  ('Educator','כל תלמיד צריך מבוגר קבוע שרואה את הפוטנציאל שלו ומצפה ממנו לממש אותו.'),
+  ('secretary','חיוך ומילה טובה הם המפתחות שפותחים כל דלת בבית הספר.'),
+  ('secretary','סדר וארגון הם היסוד שעליו צומחת עשייה חינוכית.'),
+  ('secretary','הפרטים הקטנים הם שיוצרים את התמונה הגדולה והמוצלחת.'),
+  ('secretary','במקום שיש בו סדר, יש מקום לצמוח.');
 
 -- ── Subjects (12) ─────────────────────────────────────────────
 INSERT INTO subjects (name, description) VALUES
-  ('Mathematics',       'Algebra, Geometry, Calculus'),
-  ('English',           'Literature, Grammar, Writing'),
-  ('Hebrew Literature', 'Classical and Modern Hebrew Texts'),
-  ('History',           'World and Israeli History'),
-  ('Biology',           'Cell Biology, Genetics, Ecology'),
-  ('Chemistry',         'Organic and Inorganic Chemistry'),
-  ('Physics',           'Mechanics, Electricity, Optics'),
-  ('Geography',         'Physical and Human Geography'),
-  ('Computer Science',  'Programming, Algorithms, Data Structures'),
-  ('Art',               'Drawing, Painting, Art History'),
-  ('Physical Education','Sports, Fitness, Teamwork'),
-  ('Civic Education',   'Democracy, Law, Society');
+  ('מתמטיקה',       'אלגברה, גאומטריה, חשבון דיפרנציאלי'),
+  ('אנגלית',           'ספרות, דקדוק, כתיבה'),
+  ('ספרות עברית', 'טקסטים עבריים קלאסיים ומודרניים'),
+  ('היסטוריה',           'היסטוריה כללית ושל ישראל'),
+  ('ביולוגיה',           'ביולוגיה של התא, גנטיקה, אקולוגיה'),
+  ('כימיה',         'כימיה אורגנית ואי-אורגנית'),
+  ('פיזיקה',           'מכניקה, חשמל, אופטיקה'),
+  ('גאוגרפיה',         'גאוגרפיה פיזית ואנושית'),
+  ('מדעי המחשב',  'תכנות, אלגוריתמים, מבני נתונים'),
+  ('אמנות',               'רישום, ציור, תולדות האמנות'),
+  ('חינוך גופני','ספורט, כושר, עבודת צוות'),
+  ('אזרחות',   'דמוקרטיה, משפט, חברה');
 
 -- ── Classes ───────────────────────────────────────────────────
-INSERT INTO classes (name, student_count, grade_level_id, academic_year) VALUES
-  ('9A', 26,(SELECT id FROM grade_levels WHERE code='9'), '2025-2026'),
-  ('9B', 27,(SELECT id FROM grade_levels WHERE code='9'), '2025-2026'),
-  ('9C', 28,(SELECT id FROM grade_levels WHERE code='9'), '2025-2026'),
-  ('10A',26,(SELECT id FROM grade_levels WHERE code='10'),'2025-2026'),
-  ('10B',27,(SELECT id FROM grade_levels WHERE code='10'),'2025-2026'),
-  ('10C',28,(SELECT id FROM grade_levels WHERE code='10'),'2025-2026'),
-  ('11A',26,(SELECT id FROM grade_levels WHERE code='11'),'2025-2026'),
-  ('11B',27,(SELECT id FROM grade_levels WHERE code='11'),'2025-2026'),
-  ('11C',26,(SELECT id FROM grade_levels WHERE code='11'),'2025-2026'),
-  ('12A',25,(SELECT id FROM grade_levels WHERE code='12'),'2025-2026'),
-  ('12B',26,(SELECT id FROM grade_levels WHERE code='12'),'2025-2026'),
-  ('12C',27,(SELECT id FROM grade_levels WHERE code='12'),'2025-2026');
+INSERT INTO school_years (start_year, status) VALUES (2024, 'active');
+SET @year = LAST_INSERT_ID();
+
+INSERT INTO classes (name, student_count, grade_level_id, school_year_id) VALUES
+  ('9A', 26,(SELECT id FROM grade_levels WHERE code='9'), @year),
+  ('9B', 27,(SELECT id FROM grade_levels WHERE code='9'), @year),
+  ('9C', 28,(SELECT id FROM grade_levels WHERE code='9'), @year),
+  ('10A',26,(SELECT id FROM grade_levels WHERE code='10'), @year),
+  ('10B',27,(SELECT id FROM grade_levels WHERE code='10'), @year),
+  ('10C',28,(SELECT id FROM grade_levels WHERE code='10'), @year),
+  ('11A',26,(SELECT id FROM grade_levels WHERE code='11'), @year),
+  ('11B',27,(SELECT id FROM grade_levels WHERE code='11'), @year),
+  ('11C',26,(SELECT id FROM grade_levels WHERE code='11'), @year),
+  ('12A',25,(SELECT id FROM grade_levels WHERE code='12'), @year),
+  ('12B',26,(SELECT id FROM grade_levels WHERE code='12'), @year),
+  ('12C',27,(SELECT id FROM grade_levels WHERE code='12'), @year);
 
 -- ── Helper variables ──────────────────────────────────────────
 SET @r_admin    = (SELECT id FROM roles WHERE name='admin');
@@ -222,63 +231,63 @@ WHERE u.email='tal.becker@gmail.com' AND c.name IN ('12A','12B','12C');
 -- ── Teacher → Subjects ────────────────────────────────────────
 INSERT INTO teacher_subjects (teacher_id, subject_id)
 SELECT u.id, s.id FROM users u CROSS JOIN subjects s
-WHERE u.email='avi.cohen@gmail.com'      AND s.name IN ('Mathematics','Physics');
+WHERE u.email='avi.cohen@gmail.com'      AND s.name IN ('מתמטיקה','פיזיקה');
 
 INSERT INTO teacher_subjects (teacher_id, subject_id)
 SELECT u.id, s.id FROM users u CROSS JOIN subjects s
-WHERE u.email='maya.levi@gmail.com'      AND s.name IN ('English','Hebrew Literature');
+WHERE u.email='maya.levi@gmail.com'      AND s.name IN ('אנגלית','ספרות עברית');
 
 INSERT INTO teacher_subjects (teacher_id, subject_id)
 SELECT u.id, s.id FROM users u CROSS JOIN subjects s
-WHERE u.email='david.mizrahi@gmail.com'  AND s.name IN ('History','Geography');
+WHERE u.email='david.mizrahi@gmail.com'  AND s.name IN ('היסטוריה','גאוגרפיה');
 
 INSERT INTO teacher_subjects (teacher_id, subject_id)
 SELECT u.id, s.id FROM users u CROSS JOIN subjects s
-WHERE u.email='sarah.peretz@gmail.com'   AND s.name IN ('Biology','Chemistry');
+WHERE u.email='sarah.peretz@gmail.com'   AND s.name IN ('ביולוגיה','כימיה');
 
 INSERT INTO teacher_subjects (teacher_id, subject_id)
 SELECT u.id, s.id FROM users u CROSS JOIN subjects s
-WHERE u.email='roi.katz@gmail.com'       AND s.name IN ('Computer Science','Civic Education');
+WHERE u.email='roi.katz@gmail.com'       AND s.name IN ('מדעי המחשב','אזרחות');
 
 INSERT INTO teacher_subjects (teacher_id, subject_id)
 SELECT u.id, s.id FROM users u CROSS JOIN subjects s
-WHERE u.email='tamar.friedman@gmail.com' AND s.name IN ('Art','Physical Education');
+WHERE u.email='tamar.friedman@gmail.com' AND s.name IN ('אמנות','חינוך גופני');
 
 INSERT INTO teacher_subjects (teacher_id, subject_id)
 SELECT u.id, s.id FROM users u CROSS JOIN subjects s
-WHERE u.email='yoni.shapiro@gmail.com'   AND s.name IN ('Mathematics','Physics');
+WHERE u.email='yoni.shapiro@gmail.com'   AND s.name IN ('מתמטיקה','פיזיקה');
 
 INSERT INTO teacher_subjects (teacher_id, subject_id)
 SELECT u.id, s.id FROM users u CROSS JOIN subjects s
-WHERE u.email='noa.rosenberg@gmail.com'  AND s.name IN ('Biology','Chemistry');
+WHERE u.email='noa.rosenberg@gmail.com'  AND s.name IN ('ביולוגיה','כימיה');
 
 INSERT INTO teacher_subjects (teacher_id, subject_id)
 SELECT u.id, s.id FROM users u CROSS JOIN subjects s
-WHERE u.email='eitan.klein@gmail.com'    AND s.name IN ('English','Hebrew Literature');
+WHERE u.email='eitan.klein@gmail.com'    AND s.name IN ('אנגלית','ספרות עברית');
 
 INSERT INTO teacher_subjects (teacher_id, subject_id)
 SELECT u.id, s.id FROM users u CROSS JOIN subjects s
-WHERE u.email='liron.goldstein@gmail.com' AND s.name IN ('History','Geography');
+WHERE u.email='liron.goldstein@gmail.com' AND s.name IN ('היסטוריה','גאוגרפיה');
 
 INSERT INTO teacher_subjects (teacher_id, subject_id)
 SELECT u.id, s.id FROM users u CROSS JOIN subjects s
-WHERE u.email='gal.stern@gmail.com'      AND s.name IN ('Computer Science','Mathematics');
+WHERE u.email='gal.stern@gmail.com'      AND s.name IN ('מדעי המחשב','מתמטיקה');
 
 INSERT INTO teacher_subjects (teacher_id, subject_id)
 SELECT u.id, s.id FROM users u CROSS JOIN subjects s
-WHERE u.email='dana.schwartz@gmail.com'  AND s.name IN ('Art','Physical Education');
+WHERE u.email='dana.schwartz@gmail.com'  AND s.name IN ('אמנות','חינוך גופני');
 
 INSERT INTO teacher_subjects (teacher_id, subject_id)
 SELECT u.id, s.id FROM users u CROSS JOIN subjects s
-WHERE u.email='ron.weiss@gmail.com'      AND s.name IN ('Physical Education','Civic Education');
+WHERE u.email='ron.weiss@gmail.com'      AND s.name IN ('חינוך גופני','אזרחות');
 
 INSERT INTO teacher_subjects (teacher_id, subject_id)
 SELECT u.id, s.id FROM users u CROSS JOIN subjects s
-WHERE u.email='hila.horowitz@gmail.com'  AND s.name IN ('Mathematics');
+WHERE u.email='hila.horowitz@gmail.com'  AND s.name IN ('מתמטיקה');
 
 INSERT INTO teacher_subjects (teacher_id, subject_id)
 SELECT u.id, s.id FROM users u CROSS JOIN subjects s
-WHERE u.email='tal.becker@gmail.com'     AND s.name IN ('Hebrew Literature','Physics');
+WHERE u.email='tal.becker@gmail.com'     AND s.name IN ('ספרות עברית','פיזיקה');
 
 -- ── Homeroom assignments ──────────────────────────────────────
 INSERT INTO teacher_homeroom_classes (teacher_id, class_id) VALUES
@@ -508,7 +517,7 @@ INSERT INTO students (name, class_id, student_number, phone_father) VALUES
 ('Tzur Peretz',     @c12C,'12C027','050-4130027');
 
 -- ── Grades (bulk — quiz + test + midterm for every student/subject/teacher combo) ──
-INSERT INTO grades (student_id, subject_id, teacher_id, exam_type_id, grade, max_grade, date)
+INSERT INTO grades (student_id, subject_id, teacher_id, exam_type_id, grade, max_grade, date, school_year_id)
 SELECT
   s.id,
   ts.subject_id,
@@ -516,14 +525,15 @@ SELECT
   et.id,
   ROUND(55 + RAND() * 45, 1),
   100,
-  DATE_SUB('2026-06-01', INTERVAL FLOOR(10 + RAND() * 260) DAY)
+  DATE_SUB('2025-06-01', INTERVAL FLOOR(10 + RAND() * 260) DAY),
+  @year
 FROM students s
 JOIN teacher_classes tc ON tc.class_id = s.class_id
 JOIN teacher_subjects ts ON ts.teacher_id = tc.teacher_id
 CROSS JOIN (SELECT id FROM exam_types WHERE code IN ('quiz','test','midterm')) et;
 
 -- Final exam for each student/subject/teacher (added separately for realism)
-INSERT INTO grades (student_id, subject_id, teacher_id, exam_type_id, grade, max_grade, date)
+INSERT INTO grades (student_id, subject_id, teacher_id, exam_type_id, grade, max_grade, date, school_year_id)
 SELECT
   s.id,
   ts.subject_id,
@@ -531,7 +541,8 @@ SELECT
   (SELECT id FROM exam_types WHERE code='final'),
   ROUND(58 + RAND() * 42, 1),
   100,
-  DATE_SUB('2026-06-01', INTERVAL FLOOR(1 + RAND() * 14) DAY)
+  DATE_SUB('2025-06-01', INTERVAL FLOOR(1 + RAND() * 14) DAY),
+  @year
 FROM students s
 JOIN teacher_classes tc ON tc.class_id = s.class_id
 JOIN teacher_subjects ts ON ts.teacher_id = tc.teacher_id;
@@ -544,13 +555,13 @@ SET @ps_pending   = (SELECT id FROM print_statuses WHERE code='pending');
 SET @ps_inprog    = (SELECT id FROM print_statuses WHERE code='in_progress');
 SET @ps_printed   = (SELECT id FROM print_statuses WHERE code='printed');
 SET @ps_complete  = (SELECT id FROM print_statuses WHERE code='completed');
-SET @s_math       = (SELECT id FROM subjects WHERE name='Mathematics');
-SET @s_eng        = (SELECT id FROM subjects WHERE name='English');
-SET @s_hist       = (SELECT id FROM subjects WHERE name='History');
-SET @s_bio        = (SELECT id FROM subjects WHERE name='Biology');
-SET @s_cs         = (SELECT id FROM subjects WHERE name='Computer Science');
-SET @s_phys       = (SELECT id FROM subjects WHERE name='Physics');
-SET @s_chem       = (SELECT id FROM subjects WHERE name='Chemistry');
+SET @s_math       = (SELECT id FROM subjects WHERE name='מתמטיקה');
+SET @s_eng        = (SELECT id FROM subjects WHERE name='אנגלית');
+SET @s_hist       = (SELECT id FROM subjects WHERE name='היסטוריה');
+SET @s_bio        = (SELECT id FROM subjects WHERE name='ביולוגיה');
+SET @s_cs         = (SELECT id FROM subjects WHERE name='מדעי המחשב');
+SET @s_phys       = (SELECT id FROM subjects WHERE name='פיזיקה');
+SET @s_chem       = (SELECT id FROM subjects WHERE name='כימיה');
 SET @t_avi        = (SELECT id FROM users WHERE email='avi.cohen@gmail.com');
 SET @t_maya       = (SELECT id FROM users WHERE email='maya.levi@gmail.com');
 SET @t_david      = (SELECT id FROM users WHERE email='david.mizrahi@gmail.com');
@@ -563,38 +574,38 @@ SET @t_liron      = (SELECT id FROM users WHERE email='liron.goldstein@gmail.com
 SET @t_gal        = (SELECT id FROM users WHERE email='gal.stern@gmail.com');
 
 INSERT INTO print_requests (teacher_id, subject_id, priority_id, status_id, lesson_date, lesson_time, total_copies, notes) VALUES
-(@t_avi,   @s_math,  @pp_normal,    @ps_complete, '2026-02-10','09:00:00', 81,'Chapter 3 quiz — 9th grade'),
-(@t_avi,   @s_phys,  @pp_important, @ps_complete, '2026-03-05','11:00:00', 81,'Electricity unit test'),
-(@t_maya,  @s_eng,   @pp_normal,    @ps_printed,  '2026-04-01','10:00:00', 81,'Reading comprehension worksheet'),
-(@t_david, @s_hist,  @pp_normal,    @ps_complete, '2026-02-20','08:00:00', 81,'WWI timeline exercise'),
-(@t_sarah, @s_bio,   @pp_important, @ps_complete, '2026-03-15','09:00:00', 81,'Cell division diagram quiz'),
-(@t_sarah, @s_chem,  @pp_urgent,    @ps_complete, '2026-04-10','13:00:00', 81,'Periodic table test'),
-(@t_roi,   @s_cs,    @pp_normal,    @ps_printed,  '2026-05-01','12:00:00', 81,'Python basics exam'),
-(@t_tamar, @s_math,  @pp_normal,    @ps_pending,  '2026-06-15','09:00:00', 81,'End of year review sheet'),
-(@t_yoni,  @s_math,  @pp_important, @ps_inprog,   '2026-06-12','10:00:00', 79,'Calculus midterm — 11th grade'),
-(@t_yoni,  @s_phys,  @pp_urgent,    @ps_pending,  '2026-06-18','11:00:00', 79,'Optics final exam'),
-(@t_noa,   @s_bio,   @pp_normal,    @ps_complete, '2026-03-20','09:00:00', 79,'Genetics worksheet'),
-(@t_noa,   @s_chem,  @pp_important, @ps_printed,  '2026-05-05','10:00:00', 79,'Organic chemistry test'),
-(@t_liron, @s_hist,  @pp_normal,    @ps_complete, '2026-02-28','08:30:00', 78,'Israeli history essay prompt'),
-(@t_gal,   @s_cs,    @pp_important, @ps_inprog,   '2026-06-10','13:00:00', 78,'Data structures final project'),
-(@t_gal,   @s_math,  @pp_urgent,    @ps_pending,  '2026-06-20','09:00:00', 78,'Bagrut preparation — 12th grade');
+(@t_avi,   @s_math,  @pp_normal,    @ps_complete, '2025-02-10','09:00:00', 81,'Chapter 3 quiz — 9th grade'),
+(@t_avi,   @s_phys,  @pp_important, @ps_complete, '2025-03-05','11:00:00', 81,'Electricity unit test'),
+(@t_maya,  @s_eng,   @pp_normal,    @ps_printed,  '2025-04-01','10:00:00', 81,'Reading comprehension worksheet'),
+(@t_david, @s_hist,  @pp_normal,    @ps_complete, '2025-02-20','08:00:00', 81,'WWI timeline exercise'),
+(@t_sarah, @s_bio,   @pp_important, @ps_complete, '2025-03-15','09:00:00', 81,'Cell division diagram quiz'),
+(@t_sarah, @s_chem,  @pp_urgent,    @ps_complete, '2025-04-10','13:00:00', 81,'Periodic table test'),
+(@t_roi,   @s_cs,    @pp_normal,    @ps_printed,  '2025-05-01','12:00:00', 81,'Python basics exam'),
+(@t_tamar, @s_math,  @pp_normal,    @ps_pending,  '2025-06-15','09:00:00', 81,'End of year review sheet'),
+(@t_yoni,  @s_math,  @pp_important, @ps_inprog,   '2025-06-12','10:00:00', 79,'Calculus midterm — 11th grade'),
+(@t_yoni,  @s_phys,  @pp_urgent,    @ps_pending,  '2025-06-18','11:00:00', 79,'Optics final exam'),
+(@t_noa,   @s_bio,   @pp_normal,    @ps_complete, '2025-03-20','09:00:00', 79,'Genetics worksheet'),
+(@t_noa,   @s_chem,  @pp_important, @ps_printed,  '2025-05-05','10:00:00', 79,'Organic chemistry test'),
+(@t_liron, @s_hist,  @pp_normal,    @ps_complete, '2025-02-28','08:30:00', 78,'Israeli history essay prompt'),
+(@t_gal,   @s_cs,    @pp_important, @ps_inprog,   '2025-06-10','13:00:00', 78,'Data structures final project'),
+(@t_gal,   @s_math,  @pp_urgent,    @ps_pending,  '2025-06-20','09:00:00', 78,'Bagrut preparation — 12th grade');
 
 -- Link print requests to classes
-SET @pr1  = (SELECT id FROM print_requests WHERE teacher_id=@t_avi  AND lesson_date='2026-02-10');
-SET @pr2  = (SELECT id FROM print_requests WHERE teacher_id=@t_avi  AND lesson_date='2026-03-05');
-SET @pr3  = (SELECT id FROM print_requests WHERE teacher_id=@t_maya AND lesson_date='2026-04-01');
-SET @pr4  = (SELECT id FROM print_requests WHERE teacher_id=@t_david AND lesson_date='2026-02-20');
-SET @pr5  = (SELECT id FROM print_requests WHERE teacher_id=@t_sarah AND lesson_date='2026-03-15');
-SET @pr6  = (SELECT id FROM print_requests WHERE teacher_id=@t_sarah AND lesson_date='2026-04-10');
-SET @pr7  = (SELECT id FROM print_requests WHERE teacher_id=@t_roi   AND lesson_date='2026-05-01');
-SET @pr8  = (SELECT id FROM print_requests WHERE teacher_id=@t_tamar AND lesson_date='2026-06-15');
-SET @pr9  = (SELECT id FROM print_requests WHERE teacher_id=@t_yoni  AND lesson_date='2026-06-12');
-SET @pr10 = (SELECT id FROM print_requests WHERE teacher_id=@t_yoni  AND lesson_date='2026-06-18');
-SET @pr11 = (SELECT id FROM print_requests WHERE teacher_id=@t_noa   AND lesson_date='2026-03-20');
-SET @pr12 = (SELECT id FROM print_requests WHERE teacher_id=@t_noa   AND lesson_date='2026-05-05');
-SET @pr13 = (SELECT id FROM print_requests WHERE teacher_id=@t_liron AND lesson_date='2026-02-28');
-SET @pr14 = (SELECT id FROM print_requests WHERE teacher_id=@t_gal   AND lesson_date='2026-06-10');
-SET @pr15 = (SELECT id FROM print_requests WHERE teacher_id=@t_gal   AND lesson_date='2026-06-20');
+SET @pr1  = (SELECT id FROM print_requests WHERE teacher_id=@t_avi  AND lesson_date='2025-02-10');
+SET @pr2  = (SELECT id FROM print_requests WHERE teacher_id=@t_avi  AND lesson_date='2025-03-05');
+SET @pr3  = (SELECT id FROM print_requests WHERE teacher_id=@t_maya AND lesson_date='2025-04-01');
+SET @pr4  = (SELECT id FROM print_requests WHERE teacher_id=@t_david AND lesson_date='2025-02-20');
+SET @pr5  = (SELECT id FROM print_requests WHERE teacher_id=@t_sarah AND lesson_date='2025-03-15');
+SET @pr6  = (SELECT id FROM print_requests WHERE teacher_id=@t_sarah AND lesson_date='2025-04-10');
+SET @pr7  = (SELECT id FROM print_requests WHERE teacher_id=@t_roi   AND lesson_date='2025-05-01');
+SET @pr8  = (SELECT id FROM print_requests WHERE teacher_id=@t_tamar AND lesson_date='2025-06-15');
+SET @pr9  = (SELECT id FROM print_requests WHERE teacher_id=@t_yoni  AND lesson_date='2025-06-12');
+SET @pr10 = (SELECT id FROM print_requests WHERE teacher_id=@t_yoni  AND lesson_date='2025-06-18');
+SET @pr11 = (SELECT id FROM print_requests WHERE teacher_id=@t_noa   AND lesson_date='2025-03-20');
+SET @pr12 = (SELECT id FROM print_requests WHERE teacher_id=@t_noa   AND lesson_date='2025-05-05');
+SET @pr13 = (SELECT id FROM print_requests WHERE teacher_id=@t_liron AND lesson_date='2025-02-28');
+SET @pr14 = (SELECT id FROM print_requests WHERE teacher_id=@t_gal   AND lesson_date='2025-06-10');
+SET @pr15 = (SELECT id FROM print_requests WHERE teacher_id=@t_gal   AND lesson_date='2025-06-20');
 
 INSERT INTO print_request_classes (print_request_id, class_id, copies_count)
 SELECT @pr1, id, student_count FROM classes WHERE name IN ('9A','9B','9C');
@@ -634,77 +645,77 @@ SET @u_sec2  = (SELECT id FROM users WHERE email='secretary2@gmail.com');
 
 -- Broadcast from admin
 INSERT INTO messages (sender_id, recipient_id, recipient_role, subject, body, created_at) VALUES
-(@u_admin, NULL, 'all', 'Welcome to EduFlow 2025-2026',
+(@u_admin, NULL, 'all', 'Welcome to EduFlow 2024-2025',
  'Dear staff,\n\nWelcome to the new academic year! The EduFlow system is now live. Please update your profile and verify your class assignments.\n\nBest regards,\nPrincipal Katz',
- '2025-09-01 08:00:00'),
+ '2024-09-01 08:00:00'),
 
 (@u_admin, NULL, 'all', 'Staff Meeting — Monday June 15',
  'A mandatory staff meeting will be held on Monday June 15 at 3:30pm in the main hall. Attendance is required.',
- '2026-06-10 09:00:00'),
+ '2025-06-10 09:00:00'),
 
 (@u_admin, NULL, 'all_teachers', 'Grade Submission Reminder',
  'All end-of-year grades must be submitted by June 25. Please make sure all exams are graded and entered into the system.',
- '2026-06-05 10:00:00'),
+ '2025-06-05 10:00:00'),
 
 (@u_admin, NULL, 'all_secretaries', 'Year-End Administrative Tasks',
  'Please prepare the class report templates for year-end archiving. All documents should be ready by June 28.',
- '2026-06-08 11:00:00');
+ '2025-06-08 11:00:00');
 
 -- Secretary to admin
 INSERT INTO messages (sender_id, recipient_id, recipient_role, subject, body, created_at) VALUES
 (@u_sec1, @u_admin, NULL, 'Print Budget Question',
  'Good morning,\n\nWe have received 15 print requests this week and the paper supply is running low. Can we approve an emergency purchase?\n\nThank you,\nSarah',
- '2026-06-09 08:30:00'),
+ '2025-06-09 08:30:00'),
 
 (@u_sec2, @u_admin, NULL, 'New Student Registration',
  'Hi,\n\nWe have 3 new student registration requests pending approval. Please review at your earliest convenience.\n\nRivka',
- '2026-06-07 14:00:00');
+ '2025-06-07 14:00:00');
 
 -- Teachers to secretary
 INSERT INTO messages (sender_id, recipient_id, recipient_role, subject, body, created_at) VALUES
 (@t_avi, @u_sec1, NULL, 'Print Request Follow-up',
  'Hi Sarah,\n\nJust checking on the math quiz print request I submitted yesterday. The test is tomorrow morning and I need 81 copies.\n\nThanks,\nAvi',
- '2026-06-09 16:00:00'),
+ '2025-06-09 16:00:00'),
 
 (@t_yoni, @u_sec1, NULL, 'Urgent: Calculus Midterm Copies',
  'Hi,\n\nI need the calculus midterm printed urgently for tomorrow (June 12). 79 copies for 11th grade. Please prioritize.\n\nYoni Shapiro',
- '2026-06-10 07:45:00'),
+ '2025-06-10 07:45:00'),
 
 (@t_noa, @u_sec2, NULL, 'Biology Worksheet',
  'Hi Rivka,\n\nCould you please make 79 copies of the biology worksheet I uploaded? Needed for Monday June 13.\n\nThank you,\nNoa',
- '2026-06-10 09:00:00'),
+ '2025-06-10 09:00:00'),
 
 (@t_liron, @u_sec1, NULL, 'Class List Update',
  'Hi Sarah,\n\nStudent Zohar Cohen in 12A has transferred to another school. Please update the records accordingly.\n\nLiron Goldstein',
- '2026-06-08 13:00:00'),
+ '2025-06-08 13:00:00'),
 
 (@t_gal, @u_sec1, NULL, 'Computer Lab Booking',
  'Hi,\n\nI need to book the computer lab for the data structures final on June 10 from 1-3pm for 78 students (12A, 12B, 12C combined). Is this possible?\n\nGal Stern',
- '2026-06-06 11:00:00');
+ '2025-06-06 11:00:00');
 
 -- Secretary reply to teacher
 INSERT INTO messages (sender_id, recipient_id, recipient_role, subject, body, created_at) VALUES
 (@u_sec1, @t_avi, NULL, 'RE: Print Request Follow-up',
  'Hi Avi,\n\nYour print request is in progress and will be ready by 7:30am tomorrow. You can collect it from the print room.\n\nSarah',
- '2026-06-09 16:30:00'),
+ '2025-06-09 16:30:00'),
 
 (@u_sec1, @t_yoni, NULL, 'RE: Urgent: Calculus Midterm Copies',
  'Hi Yoni,\n\nUnderstood — I will handle this first thing tomorrow morning. The copies will be on your desk by 8am.\n\nSarah',
- '2026-06-10 08:00:00'),
+ '2025-06-10 08:00:00'),
 
 (@u_sec1, @t_gal, NULL, 'RE: Computer Lab Booking',
  'Hi Gal,\n\nThe computer lab is available on June 10 from 1-3pm. I have reserved it for you. You will need to split the 3 classes into two sessions or use both rooms A and B.\n\nSarah',
- '2026-06-06 12:00:00');
+ '2025-06-06 12:00:00');
 
 -- Teacher to teacher
 INSERT INTO messages (sender_id, recipient_id, recipient_role, subject, body, created_at) VALUES
 (@t_avi, @t_yoni, NULL, 'Math Curriculum Alignment',
  'Hi Yoni,\n\nCan we meet this week to align the 11th grade math curriculum with the Bagrut requirements? I think there are some topics we should coordinate on.\n\nAvi',
- '2026-06-05 14:00:00'),
+ '2025-06-05 14:00:00'),
 
 (@t_sarah, @t_noa, NULL, 'Shared Lab Resources',
  'Hi Noa,\n\nI have some great lab resources for the genetics unit that I think you could also use for 11th grade. Want to share materials?\n\nSarah Peretz',
- '2026-06-04 10:30:00');
+ '2025-06-04 10:30:00');
 
 -- ── Mark some messages as read ────────────────────────────────
 INSERT INTO message_reads (user_id, message_id)
@@ -727,49 +738,49 @@ SELECT @t_gal, id FROM messages WHERE recipient_id = @t_gal;
 
 -- ── Notifications ─────────────────────────────────────────────
 INSERT INTO notifications (user_id, role_target, type, title, content, data, is_read, created_at) VALUES
-(NULL, 'all', 'message', 'New broadcast: Welcome to EduFlow 2025-2026',
+(NULL, 'all', 'message', 'New broadcast: Welcome to EduFlow 2024-2025',
  'Dear staff, Welcome to the new academic year! The EduFlow system is now live.',
- '{"entity_type":"message"}', TRUE, '2025-09-01 08:00:00'),
+ '{"entity_type":"message"}', TRUE, '2024-09-01 08:00:00'),
 
 (NULL, 'all', 'message', 'Staff Meeting — Monday June 15',
  'A mandatory staff meeting will be held on Monday June 15 at 3:30pm in the main hall.',
- '{"entity_type":"message"}', FALSE, '2026-06-10 09:00:00'),
+ '{"entity_type":"message"}', FALSE, '2025-06-10 09:00:00'),
 
 (NULL, 'all_teachers', 'message', 'Grade Submission Reminder',
  'All end-of-year grades must be submitted by June 25.',
- '{"entity_type":"message"}', FALSE, '2026-06-05 10:00:00'),
+ '{"entity_type":"message"}', FALSE, '2025-06-05 10:00:00'),
 
 (@u_sec1, NULL, 'message', 'Avi Cohen: Print Request Follow-up',
  'Hi Sarah, Just checking on the math quiz print request I submitted yesterday.',
- '{"entity_type":"message"}', TRUE, '2026-06-09 16:00:00'),
+ '{"entity_type":"message"}', TRUE, '2025-06-09 16:00:00'),
 
 (@u_sec1, NULL, 'message', 'Yoni Shapiro: Urgent Calculus Midterm',
  'I need the calculus midterm printed urgently for tomorrow.',
- '{"entity_type":"message"}', FALSE, '2026-06-10 07:45:00'),
+ '{"entity_type":"message"}', FALSE, '2025-06-10 07:45:00'),
 
 (@u_admin, NULL, 'message', 'Sarah Cohen: Print Budget Question',
  'The paper supply is running low. Can we approve an emergency purchase?',
- '{"entity_type":"message"}', FALSE, '2026-06-09 08:30:00'),
+ '{"entity_type":"message"}', FALSE, '2025-06-09 08:30:00'),
 
 (@u_admin, NULL, 'message', 'Rivka Ben-David: New Student Registration',
  '3 new student registration requests pending approval.',
- '{"entity_type":"message"}', FALSE, '2026-06-07 14:00:00'),
+ '{"entity_type":"message"}', FALSE, '2025-06-07 14:00:00'),
 
 (@t_avi, NULL, 'message', 'Sarah Cohen: Print ready for tomorrow',
  'Your print request is in progress and will be ready by 7:30am tomorrow.',
- '{"entity_type":"message"}', TRUE, '2026-06-09 16:30:00'),
+ '{"entity_type":"message"}', TRUE, '2025-06-09 16:30:00'),
 
 (@t_yoni, NULL, 'message', 'Sarah Cohen: Calculus copies confirmed',
  'The copies will be on your desk by 8am.',
- '{"entity_type":"message"}', FALSE, '2026-06-10 08:00:00'),
+ '{"entity_type":"message"}', FALSE, '2025-06-10 08:00:00'),
 
 (@t_yoni, NULL, 'message', 'Avi Cohen: Math Curriculum Alignment',
  'Can we meet this week to align the 11th grade math curriculum?',
- '{"entity_type":"message"}', FALSE, '2026-06-05 14:00:00'),
+ '{"entity_type":"message"}', FALSE, '2025-06-05 14:00:00'),
 
 (@t_noa, NULL, 'message', 'Sarah Peretz: Shared Lab Resources',
  'I have some great lab resources for the genetics unit.',
- '{"entity_type":"message"}', FALSE, '2026-06-04 10:30:00');
+ '{"entity_type":"message"}', FALSE, '2025-06-04 10:30:00');
 
 SELECT CONCAT(
   'Seed complete! ',

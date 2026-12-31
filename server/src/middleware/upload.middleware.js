@@ -1,5 +1,6 @@
 const { upload } = require('../config/multer');
 const AppError = require('../utils/AppError');
+const t = require('../locales/he');
 
 function handleUpload(fieldName, maxCount = 5) {
   return (req, res, next) => {
@@ -10,9 +11,9 @@ function handleUpload(fieldName, maxCount = 5) {
     uploadFn(req, res, (err) => {
       if (err) {
         if (err.code === 'LIMIT_FILE_SIZE') {
-          return next(new AppError('File size exceeds the allowed limit (10MB).', 400));
+          return next(new AppError(t.errors.fileTooLarge, 400));
         }
-        return next(new AppError(err.message || 'File upload failed.', 400));
+        return next(new AppError(err.name === 'MulterError' ? t.errors.uploadFailed : err.message, 400));
       }
       // Fix Hebrew/Unicode filenames: multer reads multipart headers as Latin-1
       const fixName = (f) => {

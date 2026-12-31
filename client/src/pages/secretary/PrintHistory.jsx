@@ -4,7 +4,8 @@ import Spinner from '../../components/common/Spinner';
 import toast from 'react-hot-toast';
 import Pagination from '../../components/common/Pagination';
 import Badge from '../../components/common/Badge';
-import { format } from 'date-fns';
+import t from '../../locales/he';
+import { formatDate, formatDateTime } from '../../utils/formatDate';
 
 async function openCover(id) {
   try {
@@ -13,7 +14,7 @@ async function openCover(id) {
     const a = document.createElement('a');
     a.href = url; a.target = '_blank'; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
-  } catch { toast.error('Failed to generate cover page.'); }
+  } catch { toast.error(t.print.coverFailed); }
 }
 
 export default function PrintHistory() {
@@ -29,7 +30,7 @@ export default function PrintHistory() {
       const res = await printRequestsApi.getHistory({ ...filters, page, limit: 20 });
       setData(res.data.data || []);
       setPagination(res.data.pagination);
-    } catch { toast.error('Failed to load history.'); }
+    } catch { toast.error(t.print.historyFailed); }
     finally { setLoading(false); }
   }, [JSON.stringify(filters), page]);
 
@@ -39,17 +40,17 @@ export default function PrintHistory() {
     <div className="space-y-5">
       {/* Filters */}
       <div className="card p-4 flex flex-wrap gap-4">
-        <input type="search" placeholder="Search teacher or subject..."
+        <input type="search" placeholder={t.print.searchHistory}
           value={filters.search}
           onChange={(e) => { setFilters((f) => ({ ...f, search: e.target.value })); setPage(1); }}
           className="input max-w-xs" />
         <select value={filters.priority}
           onChange={(e) => { setFilters((f) => ({ ...f, priority: e.target.value })); setPage(1); }}
           className="input w-40">
-          <option value="">All Priorities</option>
-          <option value="urgent">🚨 Urgent</option>
-          <option value="important">⚠️ Important</option>
-          <option value="normal">📄 Normal</option>
+          <option value="">{t.print.allPriorities}</option>
+          <option value="urgent">🚨 {t.priority.urgent}</option>
+          <option value="important">⚠️ {t.priority.important}</option>
+          <option value="normal">📄 {t.priority.normal}</option>
         </select>
         <input type="date" value={filters.dateFrom}
           onChange={(e) => setFilters((f) => ({ ...f, dateFrom: e.target.value }))}
@@ -58,7 +59,7 @@ export default function PrintHistory() {
           onChange={(e) => setFilters((f) => ({ ...f, dateTo: e.target.value }))}
           className="input w-40" />
         <button onClick={() => setFilters({ search: '', priority: '', dateFrom: '', dateTo: '' })}
-          className="btn-ghost text-sm">Clear</button>
+          className="btn-ghost text-sm">{t.common.clear}</button>
       </div>
 
       {loading ? <Spinner className="py-16" /> : (
@@ -67,8 +68,8 @@ export default function PrintHistory() {
             <table className="w-full text-sm">
               <thead className="bg-gray-50">
                 <tr>
-                  {['Teacher', 'Subject', 'Copies', 'Priority', 'Lesson Date', 'Completed', 'Cover'].map((h) => (
-                    <th key={h} className="text-left px-4 py-3 text-gray-500 font-medium">{h}</th>
+                  {[t.print.teacher, t.subjects.subject, t.print.copies, t.print.priority, t.print.lessonDate, t.status.completed, t.print.cover].map((h) => (
+                    <th key={h} className="text-start px-4 py-3 text-gray-500 font-medium">{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -78,23 +79,23 @@ export default function PrintHistory() {
                     <td className="px-4 py-3 font-medium text-gray-900">{req.teacher_name}</td>
                     <td className="px-4 py-3 text-gray-600">{req.subject_name}</td>
                     <td className="px-4 py-3 text-gray-600">{req.total_copies}</td>
-                    <td className="px-4 py-3"><Badge label={req.priority} variant={req.priority} /></td>
+                    <td className="px-4 py-3"><Badge label={t.priority[req.priority]} variant={req.priority} /></td>
                     <td className="px-4 py-3 text-gray-600">
-                      {req.lesson_date ? format(new Date(req.lesson_date), 'dd MMM yyyy') : '—'}
+                      {req.lesson_date ? formatDate(req.lesson_date) : '—'}
                     </td>
                     <td className="px-4 py-3 text-gray-400 text-xs">
-                      {format(new Date(req.updated_at), 'dd MMM, HH:mm')}
+                      {formatDateTime(req.updated_at)}
                     </td>
                     <td className="px-4 py-3">
                       <button onClick={() => openCover(req.id)}
-                        className="text-primary-600 hover:text-primary-800 text-xs">📄 Cover</button>
+                        className="text-primary-600 hover:text-primary-800 text-xs">📄 {t.print.cover}</button>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
             {data.length === 0 && (
-              <p className="text-center py-12 text-gray-400">No completed print requests yet.</p>
+              <p className="text-center py-12 text-gray-400">{t.print.noneCompleted}</p>
             )}
           </div>
           <Pagination pagination={pagination} onPageChange={setPage} />

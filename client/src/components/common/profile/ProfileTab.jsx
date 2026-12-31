@@ -1,10 +1,11 @@
 import Badge from '../Badge';
+import t from '../../../locales/he';
 
 function getRoleDisplay(role) {
-  if (role === 'Educator') return { label: 'EDUCATOR', variant: 'Educator' };
-  if (role === 'teacher') return { label: 'Professional Teacher', variant: 'professional_teacher' };
+  if (role === 'Educator') return { label: t.roles.Educator, variant: 'Educator' };
+  if (role === 'teacher') return { label: t.roles.teacher, variant: 'professional_teacher' };
   return {
-    label: role ? role.charAt(0).toUpperCase() + role.slice(1) : '',
+    label: t.roles[role] ?? '',
     variant: role || 'default',
   };
 }
@@ -30,18 +31,18 @@ export default function ProfileTab({ user, currentAvatar }) {
 
       <div className="grid grid-cols-2 gap-3 text-sm pt-1">
         <div>
-          <p className="text-xs text-gray-400 uppercase font-semibold mb-1">Role</p>
+          <p className="text-xs text-gray-400 uppercase font-semibold mb-1">{t.users.role}</p>
           <Badge label={roleLabel} variant={roleVariant} />
         </div>
         {user?.phone && (
           <div>
-            <p className="text-xs text-gray-400 uppercase font-semibold mb-1">Phone</p>
+            <p className="text-xs text-gray-400 uppercase font-semibold mb-1">{t.users.phone}</p>
             <p className="text-gray-700">{user.phone}</p>
           </div>
         )}
         {user?.phone2 && (
           <div>
-            <p className="text-xs text-gray-400 uppercase font-semibold mb-1">Phone 2</p>
+            <p className="text-xs text-gray-400 uppercase font-semibold mb-1">{t.users.phone2}</p>
             <p className="text-gray-700">{user.phone2}</p>
           </div>
         )}

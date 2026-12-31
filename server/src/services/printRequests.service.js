@@ -1,20 +1,31 @@
+const path = require('path');
 const printRequestsDAL = require('../dal/printRequests.dal');
 const printRequestsQueryDAL = require('../dal/printRequestsQuery.dal');
 const classesDAL = require('../dal/classes.dal');
 const notificationsDAL = require('../dal/notifications.dal');
 const libraryDAL = require('../dal/library.dal');
+const { UPLOAD_DIR } = require('../config/multer');
 const { calculateTotalCopies } = require('../utils/calculateCopies');
 const { paginate, paginateResponse } = require('../utils/paginate');
 const AppError = require('../utils/AppError');
+const t = require('../locales/he');
+
+const TEACHER_ROLES = ['teacher', 'Educator'];
+
+function safeStoredName(storedName) {
+  const resolved = path.resolve(UPLOAD_DIR, storedName);
+  if (!resolved.startsWith(path.resolve(UPLOAD_DIR))) throw new AppError(t.errors.invalidFilePath, 400);
+  return storedName;
+}
 
 async function createPrintRequest(teacherId, { subject_id, priority, lesson_date, lesson_time, class_ids, notes, library_file_id }, files) {
-  if (!files?.length && !library_file_id) throw new AppError('No files attached.', 400);
+  if (!files?.length && !library_file_id) throw new AppError(t.errors.noFilesAttached, 400);
 
   const classes = await classesDAL.findByIds(class_ids);
-  if (classes.length !== class_ids.length) throw new AppError('One or more classes not found.', 400);
+  if (classes.length !== class_ids.length) throw new AppError(t.errors.classesNotFound, 400);
 
   const priority_id = await printRequestsDAL.getPriorityId(priority || 'normal');
-  if (!priority_id) throw new AppError('Invalid priority.', 400);
+  if (!priority_id) throw new AppError(t.errors.invalidPriority, 400);
 
   const status_id = await printRequestsDAL.getDefaultStatusId();
   const total_copies = calculateTotalCopies(classes);
@@ -42,13 +53,14 @@ async function createPrintRequest(teacherId, { subject_id, priority, lesson_date
 
   if (library_file_id) {
     const libFile = await libraryDAL.findById(parseInt(library_file_id));
-    if (!libFile) throw new AppError('Library file not found.', 404);
-    if (libFile.teacher_id !== teacherId) throw new AppError('Access denied to library file.', 403);
+    if (!libFile) throw new AppError(t.errors.fileNotFound, 404);
+    if (libFile.teacher_id !== teacherId) throw new AppError(t.errors.fileAccessDenied, 403);
+    const safeName = safeStoredName(libFile.stored_name);
     await printRequestsDAL.addFile({
       print_request_id: requestId,
       original_name: libFile.original_name,
-      stored_name:   libFile.stored_name,
-      file_path:     libFile.stored_name,
+      stored_name:   safeName,
+      file_path:     safeName,
       file_size:     libFile.file_size,
       mime_type:     libFile.mime_type,
     });
@@ -58,8 +70,8 @@ async function createPrintRequest(teacherId, { subject_id, priority, lesson_date
   await notificationsDAL.create({
     role_target: 'secretary',
     type:  isUrgent ? 'urgent_request' : 'print_request',
-    title: isUrgent ? 'Urgent Print Request' : 'New Print Request',
-    content: `New ${priority || 'normal'} print request submitted.`,
+    title: t.notifications.printRequestTitle(isUrgent),
+    content: t.notifications.printRequestBody(t.priority[priority || 'normal']),
     data: JSON.stringify({ entity_id: requestId, entity_type: 'print_request' }),
   });
 
@@ -82,22 +94,24 @@ async function getAllRequests({ teacherId, priority, status, dateFrom, dateTo, p
 
 async function updateStatus(requestId, status) {
   const request = await printRequestsDAL.findById(requestId);
-  if (!request) throw new AppError('Print request not found.', 404);
+  if (!request) throw new AppError(t.errors.printRequestNotFound, 404);
   await printRequestsDAL.updateStatus(requestId, status);
   return printRequestsDAL.findById(requestId);
 }
 
-async function getRequestById(requestId) {
+async function getRequestById(requestId, requestingUser) {
   const request = await printRequestsDAL.findById(requestId);
-  if (!request) throw new AppError('Print request not found.', 404);
+  if (!request) throw new AppError(t.errors.printRequestNotFound, 404);
+  if (TEACHER_ROLES.includes(requestingUser.role) && request.teacher_id !== requestingUser.id)
+    throw new AppError(t.errors.accessDenied, 403);
   return request;
 }
 
 async function deleteRequest(requestId, userId, userRole) {
   const request = await printRequestsDAL.findById(requestId);
-  if (!request) throw new AppError('Print request not found.', 404);
+  if (!request) throw new AppError(t.errors.printRequestNotFound, 404);
   if (userRole === 'teacher' && request.teacher_id !== userId)
-    throw new AppError('Access denied.', 403);
+    throw new AppError(t.errors.accessDenied, 403);
   await printRequestsDAL.remove(requestId);
 }
 

@@ -1,9 +1,11 @@
+import t from '../../locales/he';
+
 export default function GradeEntryStep1({ classes, subjects, selectedClassId, onSelectClass, loadingGrades, onSelectSubject, initialClassId }) {
   return (
     <div className="space-y-5">
       {!initialClassId && (
         <div>
-          <label className="label">Class</label>
+          <label className="label">{t.classes.class}</label>
           <div className="flex flex-wrap gap-2">
             {classes.map((c) => (
               <button
@@ -23,9 +25,9 @@ export default function GradeEntryStep1({ classes, subjects, selectedClassId, on
         </div>
       )}
       <div>
-        <label className="label">Select Subject *</label>
+        <label className="label">{t.subjects.selectTitle} *</label>
         {loadingGrades ? (
-          <p className="text-sm text-gray-400 py-4">Loading...</p>
+          <p className="text-sm text-gray-400 py-4">{t.common.loading}</p>
         ) : (
           <div className="grid grid-cols-2 gap-3 mt-1">
             {subjects.map((s) => (
@@ -33,7 +35,7 @@ export default function GradeEntryStep1({ classes, subjects, selectedClassId, on
                 key={s.id}
                 type="button"
                 onClick={() => onSelectSubject(s.id)}
-                className="flex items-center gap-3 px-4 py-3 rounded-xl border border-gray-200 bg-white hover:border-primary-400 hover:bg-primary-50 hover:shadow-sm transition-all text-left group"
+                className="flex items-center gap-3 px-4 py-3 rounded-xl border border-gray-200 bg-white hover:border-primary-400 hover:bg-primary-50 hover:shadow-sm transition-all text-start group"
               >
                 <span className="text-2xl">📚</span>
                 <span className="font-medium text-gray-800 group-hover:text-primary-700 text-sm">{s.name}</span>

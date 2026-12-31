@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { teachersApi } from '../api/usersApi';
 import { libraryApi, printRequestsApi } from '../api/printRequestsApi';
 import toast from 'react-hot-toast';
+import t from '../locales/he';
 
 export function usePrintRequestForm() {
   const navigate = useNavigate();
@@ -27,8 +28,8 @@ export function usePrintRequestForm() {
   );
 
   const onSubmit = async (data) => {
-    if (!selectedClasses.length) { toast.error('Please select at least one class.'); return; }
-    if (!files.length && !selectedLibraryFile) { toast.error('Please attach a file or select from library.'); return; }
+    if (!selectedClasses.length) { toast.error(t.print.classRequired); return; }
+    if (!files.length && !selectedLibraryFile) { toast.error(t.print.fileRequired); return; }
     setSubmitting(true);
     try {
       const formData = new FormData();
@@ -37,10 +38,10 @@ export function usePrintRequestForm() {
       files.forEach((f) => formData.append('files', f));
       if (selectedLibraryFile) formData.append('library_file_id', selectedLibraryFile.id);
       await printRequestsApi.create(formData);
-      toast.success('Print request submitted!');
+      toast.success(t.print.submitted);
       navigate('/teacher/print-requests');
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to submit request.');
+      toast.error(err.message || t.print.submitFailed);
     } finally { setSubmitting(false); }
   };
 

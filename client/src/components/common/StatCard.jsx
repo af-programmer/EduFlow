@@ -12,7 +12,7 @@ export default function StatCard({ label, value, icon, color, to, alert = false 
         <p className="text-sm text-gray-500">{label}</p>
       </div>
       {alert && value > 0 && (
-        <span className="ml-auto flex h-3 w-3 rounded-full bg-red-500 animate-ping" />
+        <span className="ms-auto flex h-3 w-3 rounded-full bg-red-500 animate-ping" />
       )}
     </Card>
   );

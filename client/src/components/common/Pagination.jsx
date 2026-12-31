@@ -1,4 +1,5 @@
 import clsx from 'clsx';
+import t from '../../locales/he';
 
 export default function Pagination({ pagination, onPageChange }) {
   if (!pagination || pagination.totalPages <= 1) return null;
@@ -10,8 +11,7 @@ export default function Pagination({ pagination, onPageChange }) {
   return (
     <div className="flex items-center justify-between px-2 py-3">
       <p className="text-sm text-gray-500">
-        Showing <span className="font-medium">{from}</span> to <span className="font-medium">{to}</span> of{' '}
-        <span className="font-medium">{total}</span> results
+        {t.common.pageRange(from, to, total)}
       </p>
       <div className="flex items-center gap-1">
         <button
@@ -24,7 +24,7 @@ export default function Pagination({ pagination, onPageChange }) {
               : 'text-gray-300 cursor-not-allowed'
           )}
         >
-          Previous
+          {t.common.previous}
         </button>
         {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
           const p = Math.max(1, Math.min(page - 2 + i, totalPages - 4 + i));
@@ -55,7 +55,7 @@ export default function Pagination({ pagination, onPageChange }) {
               : 'text-gray-300 cursor-not-allowed'
           )}
         >
-          Next
+          {t.common.next}
         </button>
       </div>
     </div>

@@ -1,4 +1,5 @@
 import useAuthStore from '../store/authStore';
+import t from '../locales/he';
 
 const BASE_URL = '/api';
 const DEFAULT_TIMEOUT = 30000;
@@ -63,13 +64,16 @@ async function request(method, url, { data, params, headers = {}, responseType, 
         useAuthStore.getState().logout();
         window.location.href = '/login';
       }
-      const err = new Error(responseData?.message || `HTTP Error ${response.status}`);
+      const err = new Error(responseData?.message || t.errors.http(response.status));
       err.status = response.status;
       err.data = responseData;
       throw err;
     }
 
     return { data: responseData };
+  } catch (err) {
+    if (err.status) throw err;
+    throw new Error(err.name === 'AbortError' ? t.errors.timeout : t.errors.network);
   } finally {
     if (timeoutId) clearTimeout(timeoutId);
   }
