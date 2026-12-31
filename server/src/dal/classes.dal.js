@@ -1,5 +1,4 @@
 const { pool } = require('../config/db');
-const { buildUpdateClause } = require('../utils/buildUpdateClause');
 
 async function findAll() {
   const [rows] = await pool.query(
@@ -25,27 +24,10 @@ async function findById(id) {
 async function findByIds(ids) {
   if (!ids.length) return [];
   const [rows] = await pool.query(
-    'SELECT id, name, student_count FROM classes WHERE id IN (?)',
+    'SELECT id, name, student_count FROM classes WHERE id IN (?) AND is_active = TRUE',
     [ids]
   );
   return rows;
-}
-
-async function create({ name, student_count, grade_level_id, academic_year }) {
-  const [result] = await pool.query(
-    'INSERT INTO classes (name, student_count, grade_level_id, academic_year) VALUES (?, ?, ?, ?)',
-    [name, student_count, grade_level_id, academic_year]
-  );
-  return result.insertId;
-}
-
-async function update(id, fields) {
-  const { clause, values, hasFields } = buildUpdateClause(
-    fields, ['name', 'student_count', 'grade_level_id', 'academic_year', 'is_active']
-  );
-  if (!hasFields) return false;
-  await pool.query(`UPDATE classes SET ${clause} WHERE id = ?`, [...values, id]);
-  return true;
 }
 
 async function getStudentsByClass(classId) {
@@ -135,174 +117,49 @@ async function deleteStudent(id) {
   return true;
 }
 
-async function archiveGrades(academicYear, conn) {
-  const c = conn || pool;
-  await c.query(
-    `INSERT INTO grade_archives
-       (student_id, student_name, subject_id, subject_name, teacher_name, exam_type, grade, max_grade, date, notes, academic_year)
-     SELECT g.student_id, s.name, g.subject_id, sub.name,
-            u.name, et.label, g.grade, g.max_grade, g.date, g.notes, ?
-     FROM grades g
-     JOIN students s   ON s.id = g.student_id
-     JOIN subjects sub ON sub.id = g.subject_id
-     JOIN exam_types et ON et.id = g.exam_type_id
-     LEFT JOIN users u ON u.id = g.teacher_id`,
-    [academicYear]
-  );
-}
-
-async function createNewYearClasses(gradeLevelId, count, academicYear, conn) {
-  const c = conn || pool;
-  const [[level]] = await c.query('SELECT code FROM grade_levels WHERE id = ?', [gradeLevelId]);
-  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  for (let i = 0; i < count; i++) {
-    const name = `${level.code}${letters[i]}`;
-    await c.query(
-      'INSERT IGNORE INTO classes (name, student_count, grade_level_id, academic_year) VALUES (?, 0, ?, ?)',
-      [name, gradeLevelId, academicYear]
-    );
-  }
-}
-
-async function clearTeacherAssignments(conn) {
-  const c = conn || pool;
-  await c.query('DELETE FROM teacher_classes');
-  await c.query('DELETE FROM teacher_subjects');
-}
-
+// Grades of closed years, plus those archived before school years were kept.
 async function getArchivedGrades(studentId) {
   const [rows] = await pool.query(
-    `SELECT id, student_id, student_name, subject_id, subject_name,
-            teacher_name, exam_type, grade, max_grade, date, notes, academic_year
-     FROM grade_archives WHERE student_id = ? ORDER BY academic_year DESC, date DESC`,
-    [studentId]
+    `SELECT CONCAT('a', id) AS id, subject_name, teacher_name, exam_type, grade, max_grade, date, notes,
+            CAST(LEFT(academic_year, 4) AS UNSIGNED) AS start_year, NULL AS class_name
+     FROM grade_archives WHERE student_id = ?
+     UNION ALL
+     SELECT CONCAT('g', g.id), sub.name, u.name, et.label, g.grade, g.max_grade, g.date, g.notes, y.start_year, c.name
+     FROM grades g
+     JOIN school_years y ON y.id = g.school_year_id AND y.status = 'closed'
+     JOIN subjects sub   ON sub.id = g.subject_id
+     JOIN exam_types et  ON et.id = g.exam_type_id
+     LEFT JOIN users u   ON u.id = g.teacher_id
+     LEFT JOIN student_enrollments e ON e.student_id = g.student_id AND e.school_year_id = g.school_year_id
+     LEFT JOIN classes c ON c.id = e.class_id
+     WHERE g.student_id = ?
+     ORDER BY start_year DESC, date DESC`,
+    [studentId, studentId]
   );
   return rows;
 }
 
-
-async function getGraduates() {
+// Everyone who is no longer studying here: graduates, and students who left before graduating.
+async function getFormerStudents() {
   const [rows] = await pool.query(
-    `SELECT s.id, s.name, s.id_number, s.student_number, s.graduation_year,
-            s.date_of_birth, s.phone_father, s.phone_mother, s.phone_home, s.parent_email,
-            gl.label AS class_name
+    `SELECT s.id, s.name, s.id_number, s.student_number, s.graduation_year, h.name AS cohort_name,
+            IF(c.name LIKE '\\_\\_graduated%', gl.label, c.name) AS class_name,
+            y.start_year AS left_start_year, e.note
      FROM students s
-     JOIN classes c  ON c.id  = s.class_id
+     JOIN classes c       ON c.id = s.class_id
      JOIN grade_levels gl ON gl.id = c.grade_level_id
-     WHERE s.is_active = FALSE AND s.graduation_year IS NOT NULL
-     ORDER BY s.graduation_year DESC, s.name ASC`
+     LEFT JOIN cohorts h  ON h.graduation_year = s.graduation_year
+     LEFT JOIN student_enrollments e ON e.student_id = s.id AND e.outcome = 'left'
+     LEFT JOIN school_years y ON y.id = e.school_year_id
+     WHERE s.is_active = FALSE AND (s.graduation_year IS NOT NULL OR e.student_id IS NOT NULL)
+     ORDER BY s.name ASC`
   );
   return rows;
-}
-
-async function getGradeLevelsOrdered() {
-  const [rows] = await pool.query('SELECT * FROM grade_levels ORDER BY id ASC');
-  return rows;
-}
-
-async function graduateTopYear(gradeLevelId, graduationYear, conn) {
-  await (conn || pool).query(
-    `UPDATE students s
-     JOIN classes c ON c.id = s.class_id
-     SET s.is_active = FALSE, s.graduation_year = ?
-     WHERE c.grade_level_id = ? AND s.is_active = TRUE`,
-    [graduationYear, gradeLevelId]
-  );
-}
-
-async function promoteClasses(fromGradeLevelId, toGradeLevelId, newAcademicYear, conn) {
-  const c = conn || pool;
-  const [[fromLevel]] = await c.query('SELECT code FROM grade_levels WHERE id = ?', [fromGradeLevelId]);
-  const [[toLevel]]   = await c.query('SELECT code FROM grade_levels WHERE id = ?', [toGradeLevelId]);
-  // Replace leading grade code in name using SUBSTRING (MySQL 5.7+ compatible)
-  // e.g. '9A' with fromCode='9', toCode='10' => CONCAT('10', SUBSTRING('9A', 2)) = '10A'
-  const fromLen = fromLevel.code.length;
-  await c.query(
-    `UPDATE classes
-     SET name = CONCAT('__tmp__', ?, SUBSTRING(name, ? + 1)), grade_level_id = ?, academic_year = ?
-     WHERE grade_level_id = ? AND is_active = TRUE AND LEFT(name, ?) = ?`,
-    [toLevel.code, fromLen, toGradeLevelId, newAcademicYear, fromGradeLevelId, fromLen, fromLevel.code]
-  );
-  await c.query(
-    `UPDATE classes SET name = SUBSTRING(name, 8)
-     WHERE name LIKE '__tmp__%' AND grade_level_id = ? AND is_active = TRUE`,
-    [toGradeLevelId]
-  );
-}
-
-async function deactivateTopLevelClasses(gradeLevelId, conn) {
-  // Rename before deactivating to free up the UNIQUE name constraint
-  await (conn || pool).query(
-    `UPDATE classes SET name = CONCAT('__graduated__', id), is_active = FALSE
-     WHERE grade_level_id = ?`,
-    [gradeLevelId]
-  );
-}
-
-async function updateClassesAcademicYear(gradeLevelId, newAcademicYear) {
-  await pool.query(
-    'UPDATE classes SET academic_year = ? WHERE grade_level_id = ? AND is_active = TRUE',
-    [newAcademicYear, gradeLevelId]
-  );
-}
-
-async function clearYearData(conn) {
-  const c = conn || pool;
-  await c.query('DELETE FROM print_request_classes');
-  await c.query('DELETE FROM print_files');
-  await c.query('DELETE FROM print_requests');
-  await c.query('DELETE FROM teacher_homeroom_classes');
-  await c.query('DELETE FROM notification_reads');
-  await c.query('DELETE FROM notifications');
-  await c.query('DELETE FROM message_reads');
-  await c.query('DELETE FROM message_deletes');
-  await c.query('DELETE FROM messages');
-  await c.query('DELETE FROM grades');
-}
-
-async function getRolloverPreview() {
-  const [levels] = await pool.query('SELECT * FROM grade_levels ORDER BY id ASC');
-  const topLevel = levels[levels.length - 1];
-  const [[{ graduating }]] = await pool.query(
-    `SELECT COUNT(*) AS graduating FROM students s
-     JOIN classes c ON c.id = s.class_id
-     WHERE c.grade_level_id = ? AND s.is_active = TRUE`,
-    [topLevel.id]
-  );
-  const [[{ promoting }]] = await pool.query(
-    `SELECT COUNT(*) AS promoting FROM students s
-     JOIN classes c ON c.id = s.class_id
-     WHERE c.grade_level_id != ? AND s.is_active = TRUE`,
-    [topLevel.id]
-  );
-  return { graduating: Number(graduating), promoting: Number(promoting), topLevel };
-}
-
-async function createOtp(userId, otpHash, expiresAt) {
-  await pool.query('DELETE FROM admin_otps WHERE user_id = ?', [userId]);
-  await pool.query(
-    'INSERT INTO admin_otps (user_id, otp_hash, expires_at, used) VALUES (?, ?, ?, FALSE)',
-    [userId, otpHash, expiresAt]
-  );
-}
-
-async function validateAndConsumeOtp(userId, otpHash) {
-  const [[row]] = await pool.query(
-    'SELECT * FROM admin_otps WHERE user_id = ? AND otp_hash = ? AND used = FALSE AND expires_at > NOW()',
-    [userId, otpHash]
-  );
-  if (!row) return false;
-  await pool.query('UPDATE admin_otps SET used = TRUE WHERE id = ?', [row.id]);
-  return true;
 }
 
 module.exports = {
-  findAll, findById, findByIds, create, update,
+  findAll, findById, findByIds,
   getStudentsByClass, getAllStudents, findStudentById,
   createStudent, updateStudent, deleteStudent,
-  getGradeLevelsOrdered, graduateTopYear, promoteClasses, deactivateTopLevelClasses,
-  clearYearData, getRolloverPreview,
-  createOtp, validateAndConsumeOtp,
-  archiveGrades, createNewYearClasses, clearTeacherAssignments, getArchivedGrades,
-  getGraduates,
+  getArchivedGrades, getFormerStudents,
 };

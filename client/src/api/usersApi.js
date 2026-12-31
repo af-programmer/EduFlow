@@ -50,4 +50,5 @@ export const classesStudentsApi = {
   getStudent: (id) => apiFetch.get(`/classes/students/${id}`),
   getStudentGrades: (studentId) => apiFetch.get(`/grades/student/${studentId}`),
   getGraduates: () => apiFetch.get('/classes/graduates'),
+  getArchivedGrades: (studentId) => apiFetch.get(`/classes/students/${studentId}/grade-archives`),
 };

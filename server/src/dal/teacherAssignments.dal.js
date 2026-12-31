@@ -1,7 +1,9 @@
 const { pool } = require('../config/db');
 
+// Replacing assignments affects the current year only; those of past years stay on record.
 async function assignClasses(teacherId, classIds) {
-  await pool.query('DELETE FROM teacher_classes WHERE teacher_id = ?', [teacherId]);
+  await pool.query(`DELETE a FROM teacher_classes a JOIN classes c ON c.id = a.class_id
+     WHERE a.teacher_id = ? AND c.is_active = TRUE`, [teacherId]);
   if (!classIds.length) return;
   const values = classIds.map((cid) => [teacherId, cid]);
   await pool.query('INSERT INTO teacher_classes (teacher_id, class_id) VALUES ?', [values]);
@@ -49,7 +51,8 @@ async function getTeachersByClass(classId) {
 }
 
 async function assignHomeroomClasses(teacherId, classIds) {
-  await pool.query('DELETE FROM teacher_homeroom_classes WHERE teacher_id = ?', [teacherId]);
+  await pool.query(`DELETE a FROM teacher_homeroom_classes a JOIN classes c ON c.id = a.class_id
+     WHERE a.teacher_id = ? AND c.is_active = TRUE`, [teacherId]);
   if (!classIds.length) return;
   const values = classIds.map((cid) => [teacherId, cid]);
   await pool.query('INSERT INTO teacher_homeroom_classes (teacher_id, class_id) VALUES ?', [values]);

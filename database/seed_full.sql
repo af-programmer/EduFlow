@@ -24,7 +24,13 @@ TRUNCATE TABLE teacher_library;
 TRUNCATE TABLE students;
 TRUNCATE TABLE user_credentials;
 TRUNCATE TABLE users;
+TRUNCATE TABLE student_enrollments;
+TRUNCATE TABLE rollover_plan_students;
+TRUNCATE TABLE rollover_plan_classes;
+TRUNCATE TABLE rollover_plans;
+TRUNCATE TABLE cohorts;
 TRUNCATE TABLE classes;
+TRUNCATE TABLE school_years;
 TRUNCATE TABLE subjects;
 TRUNCATE TABLE exam_types;
 TRUNCATE TABLE print_statuses;
@@ -93,19 +99,22 @@ INSERT INTO subjects (name, description) VALUES
   ('אזרחות',   'דמוקרטיה, משפט, חברה');
 
 -- ── Classes ───────────────────────────────────────────────────
-INSERT INTO classes (name, student_count, grade_level_id, academic_year) VALUES
-  ('9A', 26,(SELECT id FROM grade_levels WHERE code='9'), '2024-2025'),
-  ('9B', 27,(SELECT id FROM grade_levels WHERE code='9'), '2024-2025'),
-  ('9C', 28,(SELECT id FROM grade_levels WHERE code='9'), '2024-2025'),
-  ('10A',26,(SELECT id FROM grade_levels WHERE code='10'),'2024-2025'),
-  ('10B',27,(SELECT id FROM grade_levels WHERE code='10'),'2024-2025'),
-  ('10C',28,(SELECT id FROM grade_levels WHERE code='10'),'2024-2025'),
-  ('11A',26,(SELECT id FROM grade_levels WHERE code='11'),'2024-2025'),
-  ('11B',27,(SELECT id FROM grade_levels WHERE code='11'),'2024-2025'),
-  ('11C',26,(SELECT id FROM grade_levels WHERE code='11'),'2024-2025'),
-  ('12A',25,(SELECT id FROM grade_levels WHERE code='12'),'2024-2025'),
-  ('12B',26,(SELECT id FROM grade_levels WHERE code='12'),'2024-2025'),
-  ('12C',27,(SELECT id FROM grade_levels WHERE code='12'),'2024-2025');
+INSERT INTO school_years (start_year, status) VALUES (2024, 'active');
+SET @year = LAST_INSERT_ID();
+
+INSERT INTO classes (name, student_count, grade_level_id, school_year_id) VALUES
+  ('9A', 26,(SELECT id FROM grade_levels WHERE code='9'), @year),
+  ('9B', 27,(SELECT id FROM grade_levels WHERE code='9'), @year),
+  ('9C', 28,(SELECT id FROM grade_levels WHERE code='9'), @year),
+  ('10A',26,(SELECT id FROM grade_levels WHERE code='10'), @year),
+  ('10B',27,(SELECT id FROM grade_levels WHERE code='10'), @year),
+  ('10C',28,(SELECT id FROM grade_levels WHERE code='10'), @year),
+  ('11A',26,(SELECT id FROM grade_levels WHERE code='11'), @year),
+  ('11B',27,(SELECT id FROM grade_levels WHERE code='11'), @year),
+  ('11C',26,(SELECT id FROM grade_levels WHERE code='11'), @year),
+  ('12A',25,(SELECT id FROM grade_levels WHERE code='12'), @year),
+  ('12B',26,(SELECT id FROM grade_levels WHERE code='12'), @year),
+  ('12C',27,(SELECT id FROM grade_levels WHERE code='12'), @year);
 
 -- ── Helper variables ──────────────────────────────────────────
 SET @r_admin    = (SELECT id FROM roles WHERE name='admin');
@@ -508,7 +517,7 @@ INSERT INTO students (name, class_id, student_number, phone_father) VALUES
 ('Tzur Peretz',     @c12C,'12C027','050-4130027');
 
 -- ── Grades (bulk — quiz + test + midterm for every student/subject/teacher combo) ──
-INSERT INTO grades (student_id, subject_id, teacher_id, exam_type_id, grade, max_grade, date)
+INSERT INTO grades (student_id, subject_id, teacher_id, exam_type_id, grade, max_grade, date, school_year_id)
 SELECT
   s.id,
   ts.subject_id,
@@ -516,14 +525,15 @@ SELECT
   et.id,
   ROUND(55 + RAND() * 45, 1),
   100,
-  DATE_SUB('2025-06-01', INTERVAL FLOOR(10 + RAND() * 260) DAY)
+  DATE_SUB('2025-06-01', INTERVAL FLOOR(10 + RAND() * 260) DAY),
+  @year
 FROM students s
 JOIN teacher_classes tc ON tc.class_id = s.class_id
 JOIN teacher_subjects ts ON ts.teacher_id = tc.teacher_id
 CROSS JOIN (SELECT id FROM exam_types WHERE code IN ('quiz','test','midterm')) et;
 
 -- Final exam for each student/subject/teacher (added separately for realism)
-INSERT INTO grades (student_id, subject_id, teacher_id, exam_type_id, grade, max_grade, date)
+INSERT INTO grades (student_id, subject_id, teacher_id, exam_type_id, grade, max_grade, date, school_year_id)
 SELECT
   s.id,
   ts.subject_id,
@@ -531,7 +541,8 @@ SELECT
   (SELECT id FROM exam_types WHERE code='final'),
   ROUND(58 + RAND() * 42, 1),
   100,
-  DATE_SUB('2025-06-01', INTERVAL FLOOR(1 + RAND() * 14) DAY)
+  DATE_SUB('2025-06-01', INTERVAL FLOOR(1 + RAND() * 14) DAY),
+  @year
 FROM students s
 JOIN teacher_classes tc ON tc.class_id = s.class_id
 JOIN teacher_subjects ts ON ts.teacher_id = tc.teacher_id;

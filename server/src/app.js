@@ -21,6 +21,7 @@ const notificationsRoutes = require('./routes/notifications.routes');
 const quotesRoutes        = require('./routes/quotes.routes');
 const analyticsRoutes     = require('./routes/analytics.routes');
 const filesRoutes         = require('./routes/files.routes');
+const schoolYearsRoutes   = require('./routes/schoolYears.routes');
 
 const app = express();
 
@@ -56,6 +57,7 @@ app.use('/api/notifications',  notificationsRoutes);
 app.use('/api/quotes',         quotesRoutes);
 app.use('/api/admin/analytics', analyticsRoutes);
 app.use('/api/files',          filesRoutes);
+app.use('/api/school-years',   schoolYearsRoutes);
 
 // Serve the built React client in production (single-service deployment).
 // The client is built into client/dist and copied next to the server at

@@ -15,7 +15,7 @@ import TeacherLibrary from '../pages/teacher/TeacherLibrary';
 import SecretaryDashboard from '../pages/secretary/SecretaryDashboard';
 import PrintCenter from '../pages/secretary/PrintCenter';
 import PrintHistory from '../pages/secretary/PrintHistory';
-import SecretaryClasses from '../pages/secretary/SecretaryClasses';
+import SchoolYear from '../pages/common/SchoolYear';
 import TeachersList from '../pages/secretary/TeachersList';
 import TeacherProfile from '../pages/secretary/TeacherProfile';
 import SecretaryMessages from '../pages/secretary/SecretaryMessages';
@@ -58,7 +58,8 @@ export default function AppRouter() {
           <Route path="/secretary" element={<SecretaryDashboard />} />
           <Route path="/secretary/print-center" element={<PrintCenter />} />
           <Route path="/secretary/print-history" element={<PrintHistory />} />
-          <Route path="/secretary/classes" element={<SecretaryClasses />} />
+          <Route path="/secretary/classes" element={<ClassManagement />} />
+          <Route path="/secretary/school-year" element={<SchoolYear />} />
           <Route path="/secretary/teachers" element={<TeachersList />} />
           <Route path="/secretary/teachers/:id" element={<TeacherProfile />} />
           <Route path="/secretary/messages" element={<SecretaryMessages />} />
@@ -70,6 +71,7 @@ export default function AppRouter() {
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/admin/users" element={<UserManagement />} />
           <Route path="/admin/classes" element={<ClassManagement />} />
+          <Route path="/admin/school-year" element={<SchoolYear />} />
           <Route path="/admin/announcements" element={<Announcements />} />
           <Route path="/admin/messages" element={<AdminMessages />} />
           <Route path="/admin/staff" element={<StaffList />} />

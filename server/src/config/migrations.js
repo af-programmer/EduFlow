@@ -50,4 +50,4 @@ async function runMigrations(conn) {
   return pending;
 }
 
-module.exports = { runMigrations };
+module.exports = { runMigrations, readStatements };

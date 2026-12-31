@@ -1,4 +1,5 @@
 const { pool } = require('../config/db');
+const { ACTIVE_YEAR_ID } = require('./schoolYears.dal');
 
 async function getGradesByClass() {
   const [rows] = await pool.query(`
@@ -9,7 +10,7 @@ async function getGradesByClass() {
     FROM grades g
     JOIN students s  ON s.id  = g.student_id
     JOIN classes cl  ON cl.id = s.class_id
-    WHERE g.max_grade > 0
+    WHERE g.max_grade > 0 AND g.school_year_id = ${ACTIVE_YEAR_ID}
     GROUP BY cl.id, cl.name
     ORDER BY cl.name ASC
   `);

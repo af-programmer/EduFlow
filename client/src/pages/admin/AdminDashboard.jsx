@@ -6,14 +6,12 @@ import Spinner from '../../components/common/Spinner';
 import DailyQuote from '../../components/common/DailyQuote';
 import StatCard from '../../components/common/StatCard';
 import AdminAnalyticsDashboard from '../../components/analytics/AdminAnalyticsDashboard';
-import YearRolloverModal from '../../components/common/YearRolloverModal';
 import t from '../../locales/he';
 
 export default function AdminDashboard() {
   const { unreadCount } = useNotificationStore();
   const [stats, setStats] = useState({ teachers: 0, secretaries: 0, totalUsers: 0 });
   const [loading, setLoading] = useState(true);
-  const [rolloverOpen, setRolloverOpen] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -84,20 +82,13 @@ export default function AdminDashboard() {
 
       <AdminAnalyticsDashboard />
 
-      {/* Year Rollover */}
-      <div className="card p-5 border border-red-100 bg-red-50">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="font-semibold text-gray-900">{t.rollover.title}</p>
-            <p className="text-sm text-gray-500 mt-0.5">{t.rollover.hint}</p>
-          </div>
-          <button onClick={() => setRolloverOpen(true)} className="btn-danger">
-            🎓 {t.rollover.start}
-          </button>
-        </div>
-      </div>
-
-      <YearRolloverModal isOpen={rolloverOpen} onClose={() => setRolloverOpen(false)} />
+      <Link to="/admin/school-year" className="card p-5 flex items-center gap-4 hover:shadow-md transition-shadow">
+        <span className="text-3xl">🎓</span>
+        <span>
+          <span className="block font-semibold text-gray-900">{t.nav.schoolYear}</span>
+          <span className="block text-sm text-gray-500 mt-0.5">{t.schoolYear.dashboardHint}</span>
+        </span>
+      </Link>
     </div>
   );
 }
