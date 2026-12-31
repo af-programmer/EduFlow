@@ -9,6 +9,8 @@ const { calculateTotalCopies } = require('../utils/calculateCopies');
 const { paginate, paginateResponse } = require('../utils/paginate');
 const AppError = require('../utils/AppError');
 
+const TEACHER_ROLES = ['teacher', 'Educator'];
+
 function safeStoredName(storedName) {
   const resolved = path.resolve(UPLOAD_DIR, storedName);
   if (!resolved.startsWith(path.resolve(UPLOAD_DIR))) throw new AppError('Invalid file path.', 400);
@@ -96,9 +98,11 @@ async function updateStatus(requestId, status) {
   return printRequestsDAL.findById(requestId);
 }
 
-async function getRequestById(requestId) {
+async function getRequestById(requestId, requestingUser) {
   const request = await printRequestsDAL.findById(requestId);
   if (!request) throw new AppError('Print request not found.', 404);
+  if (TEACHER_ROLES.includes(requestingUser.role) && request.teacher_id !== requestingUser.id)
+    throw new AppError('Access denied.', 403);
   return request;
 }
 

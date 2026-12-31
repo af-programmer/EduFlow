@@ -57,7 +57,7 @@ const updateStatus = asyncWrapper(async (req, res) => {
 });
 
 const getById = asyncWrapper(async (req, res) => {
-  const request = await printRequestsService.getRequestById(req.params.id);
+  const request = await printRequestsService.getRequestById(req.params.id, req.user);
   res.json({ success: true, data: request });
 });
 

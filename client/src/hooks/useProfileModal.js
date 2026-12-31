@@ -2,9 +2,8 @@ import { useState, useRef } from 'react';
 import useAuthStore from '../store/authStore';
 import apiFetch from '../api/apiFetch';
 import { usersApi } from '../api/usersApi';
+import { useFileUrl } from './useFileUrl';
 import toast from 'react-hot-toast';
-
-const API_BASE = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:5000' : '');
 
 export function useProfileModal(onClose) {
   const { user, updateUser } = useAuthStore();
@@ -16,6 +15,7 @@ export function useProfileModal(onClose) {
   const [avatarFile, setAvatarFile] = useState(null);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const fileInputRef = useRef(null);
+  const savedAvatar = useFileUrl(user?.avatar_url);
 
   async function handleSaveProfile(data) {
     setSaving(true);
@@ -77,7 +77,7 @@ export function useProfileModal(onClose) {
   return {
     user, tab, setTab, pwStep, setPwStep, saving, currentPw, setCurrentPw,
     avatarFile, uploadingAvatar, fileInputRef,
-    currentAvatar: avatarPreview || (user?.avatar_url ? `${API_BASE}${user.avatar_url}` : null),
+    currentAvatar: avatarPreview || savedAvatar,
     handleSaveProfile, handleAvatarChange, handleAvatarUpload, handleVerifyStep, handleChangePassword, handleClose,
   };
 }

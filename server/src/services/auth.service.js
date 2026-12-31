@@ -1,6 +1,6 @@
 const bcrypt = require('bcryptjs');
 const usersDAL = require('../dal/users.dal');
-const { signToken } = require('../config/jwt');
+const { signToken, verifyToken } = require('../config/jwt');
 const AppError = require('../utils/AppError');
 
 async function login(email, password) {
@@ -55,4 +55,13 @@ async function verifyPassword(userId, password) {
   if (!match) throw new AppError('Current password is incorrect.', 401);
 }
 
-module.exports = { login, resetPassword, changePassword, verifyPassword };
+// Resolves a token to the user as they are now, so a suspension or a role
+// change takes effect immediately and not only when the token expires.
+async function authenticateToken(token) {
+  const { id } = verifyToken(token);
+  const user = await usersDAL.findById(id);
+  if (!user || user.is_suspended || !user.is_active) throw new AppError('Account is not active.', 401);
+  return { id: user.id, email: user.email, role: user.role, name: user.name };
+}
+
+module.exports = { authenticateToken, login, resetPassword, changePassword, verifyPassword };

@@ -7,7 +7,6 @@ const path    = require('path');
 const logger  = require('./config/logger');
 const { globalLimiter } = require('./middleware/rateLimiter.middleware');
 const errorHandler      = require('./middleware/errorHandler.middleware');
-const authMiddleware    = require('./middleware/auth.middleware');
 
 const authRoutes          = require('./routes/auth.routes');
 const usersRoutes         = require('./routes/users.routes');
@@ -21,6 +20,7 @@ const messagesRoutes      = require('./routes/messages.routes');
 const notificationsRoutes = require('./routes/notifications.routes');
 const quotesRoutes        = require('./routes/quotes.routes');
 const analyticsRoutes     = require('./routes/analytics.routes');
+const filesRoutes         = require('./routes/files.routes');
 
 const app = express();
 
@@ -38,8 +38,6 @@ app.use(morgan('combined', {
 app.use(globalLimiter);
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
-// Uploads served with auth check — prevents unauthenticated access to student files
-app.use('/uploads', authMiddleware, express.static(path.join(__dirname, '../uploads')));
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString(), version: '1.0.0' });
@@ -57,6 +55,7 @@ app.use('/api/messages',       messagesRoutes);
 app.use('/api/notifications',  notificationsRoutes);
 app.use('/api/quotes',         quotesRoutes);
 app.use('/api/admin/analytics', analyticsRoutes);
+app.use('/api/files',          filesRoutes);
 
 // Serve the built React client in production (single-service deployment).
 // The client is built into client/dist and copied next to the server at

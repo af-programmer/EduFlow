@@ -3,6 +3,7 @@ import Badge from '../common/Badge';
 import PdfViewer from '../common/PdfViewer';
 import { format } from 'date-fns';
 import { printRequestsApi } from '../../api/printRequestsApi';
+import { openFile } from '../../utils/openFile';
 import toast from 'react-hot-toast';
 
 const statusLabels = {
@@ -24,7 +25,7 @@ export default function PrintCard({ request, onStatusChange, onDelete, showTeach
       const res = await printRequestsApi.getById(request.id);
       const files = res.data?.data?.files || [];
       if (!files.length) { toast.error('No files attached.'); return; }
-      files.forEach((f) => window.open(`/uploads/${f.stored_name}`, '_blank'));
+      await Promise.all(files.map((f) => openFile(f.stored_name, f.original_name)));
     } catch {
       toast.error('Failed to open file.');
     } finally {

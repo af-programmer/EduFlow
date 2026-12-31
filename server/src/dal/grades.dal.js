@@ -62,9 +62,10 @@ async function findByStudent(studentId, teacherSubjectIds = null) {
      JOIN exam_types et ON et.id = g.exam_type_id
      WHERE g.student_id = ?`;
   const params = [studentId];
-  if (teacherSubjectIds && teacherSubjectIds.length) {
-    sql += ` AND g.subject_id IN (${teacherSubjectIds.map(() => '?').join(',')})`;
-    params.push(...teacherSubjectIds);
+  if (teacherSubjectIds) {
+    if (!teacherSubjectIds.length) return [];
+    sql += ' AND g.subject_id IN (?)';
+    params.push(teacherSubjectIds);
   }
   sql += ' ORDER BY g.date DESC';
   const [rows] = await pool.query(sql, params);

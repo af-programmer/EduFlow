@@ -4,6 +4,7 @@ const asyncWrapper = require('../utils/asyncWrapper');
 const login = asyncWrapper(async (req, res) => {
   const { email, password } = req.body;
   const result = await authService.login(email, password);
+  req.user = result.user; // identifies the user for the audit log
   res.json({ success: true, ...result });
 });
 

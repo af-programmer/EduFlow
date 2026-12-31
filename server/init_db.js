@@ -1,6 +1,7 @@
 const mysql = require('mysql2/promise');
 const path = require('path');
 const fs = require('fs');
+const { runMigrations } = require('./src/config/migrations');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const DB_NAME = process.env.DB_NAME || 'eduflow';
@@ -30,14 +31,8 @@ async function initDatabase() {
     multipleStatements: true,
   });
 
-  console.log('Running schema...');
-  const schemaSql = fs.readFileSync(path.join(DB_DIR, 'schema.sql'), 'utf8')
-    .replace(/^CREATE\s+DATABASE\b.*?;\n?/gim, '')
-    .replace(/^USE\s+\S+\s*;\n?/gim, '');
-  const stmts = schemaSql.split(';').map(s => s.trim()).filter(s => s.length > 0);
-  for (const stmt of stmts) {
-    await conn.query(stmt);
-  }
+  console.log('Running migrations...');
+  await runMigrations(conn);
   console.log('✅ Schema applied.');
 
   console.log('Running seed data...');

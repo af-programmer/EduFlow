@@ -5,6 +5,7 @@ import useAuthStore from '../../store/authStore';
 import { useAuthActions } from '../../hooks/useAuth';
 import { sidebarColors } from '../../styles/variantClasses';
 import ProfileModal from '../common/ProfileModal';
+import Avatar from '../common/Avatar';
 
 const navItems = {
   secretary: [
@@ -81,17 +82,7 @@ export default function Sidebar({ mobileOpen, onClose }) {
           onClick={() => setProfileOpen(true)}
           className="w-full flex items-center gap-3 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 mb-2 transition-all text-left"
         >
-          {user?.avatar_url ? (
-            <img
-              src={`${import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:5000' : '')}${user.avatar_url}`}
-              alt={user.name}
-              className="h-8 w-8 rounded-full object-cover flex-shrink-0"
-            />
-          ) : (
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 font-semibold text-sm flex-shrink-0">
-              {user?.name?.[0]?.toUpperCase()}
-            </div>
-          )}
+          <Avatar user={user} className="h-8 w-8 rounded-full flex-shrink-0" fallbackClassName="bg-white/20 text-sm" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium truncate">{user?.name}</p>
             <p className="text-xs text-white/60 truncate">{user?.email}</p>

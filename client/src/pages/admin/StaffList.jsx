@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { usersApi } from '../../api/usersApi';
 import Spinner from '../../components/common/Spinner';
 import Badge from '../../components/common/Badge';
+import Avatar from '../../components/common/Avatar';
 import Pagination from '../../components/common/Pagination';
 
 export default function StaffList() {
@@ -88,12 +89,7 @@ export default function StaffList() {
                 className="card p-5 hover:shadow-md transition-shadow group"
               >
                 <div className="flex items-start gap-4">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-100 text-primary-700 font-bold text-xl flex-shrink-0 overflow-hidden">
-                    {u.avatar_url
-                      ? <img src={`${import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:5000' : '')}${u.avatar_url}`} alt={u.name} className="h-full w-full object-cover" />
-                      : u.name?.[0]?.toUpperCase()
-                    }
-                  </div>
+                  <Avatar user={u} className="h-12 w-12 rounded-xl flex-shrink-0" fallbackClassName="bg-primary-100 text-primary-700 text-xl" />
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold text-gray-900 group-hover:text-primary-600 transition-colors">{u.name}</p>
                     <p className="text-sm text-gray-500 truncate">{u.email}</p>

@@ -1,6 +1,16 @@
 import { format } from 'date-fns';
+import toast from 'react-hot-toast';
+import { openFile } from '../../utils/openFile';
 
 export default function MessageDetailPanel({ message, onDeleteMessage, onClose }) {
+  async function handleOpenAttachment() {
+    try {
+      await openFile(message.attachment_path, message.attachment_name);
+    } catch {
+      toast.error('Failed to open file.');
+    }
+  }
+
   if (!message) {
     return (
       <div className="card p-5 h-full flex items-center justify-center text-gray-400 text-center">
@@ -35,10 +45,10 @@ export default function MessageDetailPanel({ message, onDeleteMessage, onClose }
       </p>
       <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">{message.body}</p>
       {message.attachment_path && (
-        <a href={`/uploads/${message.attachment_path}`} target="_blank" rel="noopener noreferrer"
+        <button type="button" onClick={handleOpenAttachment}
           className="mt-4 inline-flex items-center gap-2 text-sm text-primary-600 hover:underline">
           📎 {message.attachment_name}
-        </a>
+        </button>
       )}
     </div>
   );

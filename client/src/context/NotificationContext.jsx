@@ -72,7 +72,7 @@ export function NotificationProvider({ children }) {
       return;
     }
     socketRef.current = io(`${socketUrl}/notifications`, {
-      auth: { userId: user.id, role: user.role },
+      auth: { token },
       transports: ['websocket', 'polling'],
     });
 
@@ -90,7 +90,7 @@ export function NotificationProvider({ children }) {
     return () => {
       socketRef.current?.disconnect();
     };
-  }, [isAuthenticated, user?.id]);
+  }, [isAuthenticated, user?.id, token]);
 
   return (
     <NotificationContext.Provider value={{ socket: socketRef }}>

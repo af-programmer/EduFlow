@@ -3,6 +3,7 @@ const http = require('http');
 const { Server } = require('socket.io');
 const app = require('./src/app');
 const { testConnection, pool } = require('./src/config/db');
+const { setupNotificationsSocket } = require('./src/config/notificationsSocket');
 
 const PORT = process.env.PORT || 5000;
 
@@ -17,24 +18,7 @@ const io = new Server(server, {
 });
 
 const notifNS = io.of('/notifications');
-
-notifNS.on('connection', (socket) => {
-  const { userId, role } = socket.handshake.auth;
-
-  if (userId) {
-    socket.join(`user:${userId}`);
-    socket.join(`role:${role}`);
-    if (role === 'teacher') {
-      socket.join('role:teacher');
-      socket.join('role:professional_teacher');
-    } else if (role === 'Educator') {
-      socket.join('role:teacher');
-      socket.join('role:Educator');
-    }
-  }
-
-  socket.on('disconnect', () => {});
-});
+setupNotificationsSocket(notifNS);
 
 app.locals.io = io;
 app.locals.notifNS = notifNS;
