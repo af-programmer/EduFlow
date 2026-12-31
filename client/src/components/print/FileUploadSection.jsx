@@ -1,3 +1,5 @@
+import t from '../../locales/he';
+
 export default function FileUploadSection({ files, setFiles, libraryFiles, selectedLibraryFile, setSelectedLibraryFile }) {
   const [showLibrary, setShowLibrary] = useState(false);
   const removeFile = (i) => setFiles((prev) => prev.filter((_, idx) => idx !== i));
@@ -5,11 +7,11 @@ export default function FileUploadSection({ files, setFiles, libraryFiles, selec
   return (
     <div>
       <div className="flex items-center justify-between mb-2">
-        <label className="label mb-0">Files *</label>
+        <label className="label mb-0">{t.files.files} *</label>
         {libraryFiles.length > 0 && (
           <button type="button" onClick={() => setShowLibrary(!showLibrary)}
             className="text-xs text-primary-600 hover:text-primary-800">
-            📚 {showLibrary ? 'Hide Library' : 'Pick from Library'}
+            📚 {showLibrary ? t.files.hideLibrary : t.files.pickFromLibrary}
           </button>
         )}
       </div>
@@ -19,7 +21,7 @@ export default function FileUploadSection({ files, setFiles, libraryFiles, selec
           {libraryFiles.map((f) => (
             <button key={f.id} type="button"
               onClick={() => { setSelectedLibraryFile(f); setShowLibrary(false); }}
-              className={`w-full text-left px-4 py-2.5 text-sm hover:bg-gray-50 flex items-center gap-2 border-b border-gray-100 last:border-0 ${selectedLibraryFile?.id === f.id ? 'bg-primary-50' : ''}`}>
+              className={`w-full text-start px-4 py-2.5 text-sm hover:bg-gray-50 flex items-center gap-2 border-b border-gray-100 last:border-0 ${selectedLibraryFile?.id === f.id ? 'bg-primary-50' : ''}`}>
               <span>📄</span>
               <div>
                 <p className="font-medium text-gray-900">{f.original_name}</p>
@@ -45,8 +47,8 @@ export default function FileUploadSection({ files, setFiles, libraryFiles, selec
           className="hidden" id="file-upload" />
         <label htmlFor="file-upload" className="cursor-pointer">
           <div className="text-3xl mb-2">📎</div>
-          <p className="text-sm text-gray-600">Click to upload or drag & drop</p>
-          <p className="text-xs text-gray-400 mt-1">PDF, Images, Word, PowerPoint (max 10MB)</p>
+          <p className="text-sm text-gray-600">{t.files.dropHint}</p>
+          <p className="text-xs text-gray-400 mt-1">{t.files.typesHint}</p>
         </label>
       </div>
 

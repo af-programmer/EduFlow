@@ -11,10 +11,13 @@ function download(url, name) {
 }
 
 // Opens PDFs and images in a new tab. Anything else, or a blocked tab, is downloaded.
-export async function openFile(storedPath, originalName) {
-  const blob = await filesApi.getBlob(storedPath);
+export function openBlob(blob, name) {
   const url = URL.createObjectURL(blob);
   const opened = VIEWABLE_TYPES.includes(blob.type) && window.open(url, '_blank');
-  if (!opened) download(url, originalName);
+  if (!opened) download(url, name);
   setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY);
+}
+
+export async function openFile(storedPath, originalName) {
+  openBlob(await filesApi.getBlob(storedPath), originalName);
 }

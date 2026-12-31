@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 import { spinnerSizes } from '../../styles/variantClasses';
+import t from '../../locales/he';
 
 export default function Spinner({ size = 'md', className = '' }) {
   return (
@@ -21,7 +22,7 @@ export function PageLoader() {
     <div className="min-h-screen flex items-center justify-center bg-gray-50">
       <div className="text-center">
         <Spinner size="lg" />
-        <p className="mt-4 text-gray-500 text-sm">Loading EduFlow...</p>
+        <p className="mt-4 text-gray-500 text-sm">{t.app.loading}</p>
       </div>
     </div>
   );

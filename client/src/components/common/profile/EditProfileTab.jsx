@@ -1,5 +1,6 @@
 import { useForm } from 'react-hook-form';
 import Button from '../Button';
+import t from '../../../locales/he';
 
 export default function EditProfileTab({ user, currentAvatar, avatarFile, fileInputRef, saving, uploadingAvatar, onAvatarChange, onAvatarUpload, onSubmit }) {
   const { register, handleSubmit } = useForm({
@@ -9,7 +10,7 @@ export default function EditProfileTab({ user, currentAvatar, avatarFile, fileIn
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       <div>
-        <label className="label">Profile Photo</label>
+        <label className="label">{t.profile.photo}</label>
         <div className="flex items-center gap-4 mt-1">
           {currentAvatar ? (
             <img src={currentAvatar} alt="avatar" className="h-16 w-16 rounded-xl object-cover" />
@@ -21,11 +22,11 @@ export default function EditProfileTab({ user, currentAvatar, avatarFile, fileIn
           <div className="flex flex-col gap-2">
             <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={onAvatarChange} />
             <Button type="button" variant="secondary" size="sm" onClick={() => fileInputRef.current?.click()}>
-              Choose Photo
+              {t.profile.choosePhoto}
             </Button>
             {avatarFile && (
               <Button type="button" size="sm" loading={uploadingAvatar} onClick={onAvatarUpload}>
-                Upload
+                {t.common.upload}
               </Button>
             )}
           </div>
@@ -33,19 +34,19 @@ export default function EditProfileTab({ user, currentAvatar, avatarFile, fileIn
       </div>
 
       <div>
-        <label className="label">Full Name</label>
+        <label className="label">{t.users.fullName}</label>
         <input {...register('name', { required: true, minLength: 2 })} className="input" />
       </div>
       <div>
-        <label className="label">Phone</label>
-        <input {...register('phone')} type="tel" className="input" placeholder="+1 555..." />
+        <label className="label">{t.users.phone}</label>
+        <input {...register('phone')} type="tel" className="input" placeholder={t.users.phoneExample} />
       </div>
       <div>
-        <label className="label">Phone 2</label>
-        <input {...register('phone2')} type="tel" className="input" placeholder="+1 555..." />
+        <label className="label">{t.users.phone2}</label>
+        <input {...register('phone2')} type="tel" className="input" placeholder={t.users.phoneExample} />
       </div>
       <div className="flex justify-end">
-        <Button type="submit" loading={saving}>Save Changes</Button>
+        <Button type="submit" loading={saving}>{t.common.saveChanges}</Button>
       </div>
     </form>
   );

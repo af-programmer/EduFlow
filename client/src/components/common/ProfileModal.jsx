@@ -3,8 +3,9 @@ import ProfileTab from './profile/ProfileTab';
 import EditProfileTab from './profile/EditProfileTab';
 import ChangePasswordTab from './profile/ChangePasswordTab';
 import { useProfileModal } from '../../hooks/useProfileModal';
+import t from '../../locales/he';
 
-const TABS = ['Profile', 'Edit', 'Change Password'];
+const TABS = [t.profile.tab, t.common.edit, t.profile.changePassword];
 
 export default function ProfileModal({ isOpen, onClose }) {
   const {
@@ -15,7 +16,7 @@ export default function ProfileModal({ isOpen, onClose }) {
   } = useProfileModal(onClose);
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} title="My Profile">
+    <Modal isOpen={isOpen} onClose={handleClose} title={t.profile.title}>
       <div className="flex border-b border-gray-200 -mx-6 px-6 mb-4">
         {TABS.map((t, i) => (
           <button

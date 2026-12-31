@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { gradesApi } from '../api/gradesApi';
 import toast from 'react-hot-toast';
+import t from '../locales/he';
 
 export function useMyClasses() {
   const [data, setData] = useState([]);
@@ -24,10 +25,10 @@ export function useGradeActions() {
     try {
       const { class_id, ...data } = payload;
       await gradesApi.create(data);
-      toast.success('Grade saved.');
+      toast.success(t.grades.saved);
       onSuccess?.();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to save grade.');
+      toast.error(err.message || t.grades.saveFailed);
     } finally {
       setSubmitting(false);
     }
@@ -37,10 +38,10 @@ export function useGradeActions() {
     setSubmitting(true);
     try {
       await gradesApi.update(id, payload);
-      toast.success('Grade updated.');
+      toast.success(t.grades.updated);
       onSuccess?.();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to update grade.');
+      toast.error(err.message || t.grades.updateFailed);
     } finally {
       setSubmitting(false);
     }

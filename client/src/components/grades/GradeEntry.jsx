@@ -3,13 +3,14 @@ import { gradesApi } from '../../api/gradesApi';
 import toast from 'react-hot-toast';
 import GradeEntryStep1 from './GradeEntryStep1';
 import GradeEntryStep2 from './GradeEntryStep2';
+import t from '../../locales/he';
 
 const EXAM_TYPES = [
-  { code: 'test',     label: 'Test',      max: 100 },
-  { code: 'quiz',     label: 'Quiz',      max: 10  },
-  { code: 'midterm',  label: 'Midterm',   max: 100 },
-  { code: 'final',    label: 'Final Exam',max: 100 },
-  { code: 'homework', label: 'Homework',  max: null },
+  { code: 'test',     label: t.examTypes.test,      max: 100 },
+  { code: 'quiz',     label: t.examTypes.quiz,      max: 10  },
+  { code: 'midterm',  label: t.examTypes.midterm,   max: 100 },
+  { code: 'final',    label: t.examTypes.final,max: 100 },
+  { code: 'homework', label: t.examTypes.homework,  max: null },
 ];
 
 export default function GradeEntry({ classes, subjects, onSuccess, initialClassId, initialSubjectId }) {
@@ -57,7 +58,7 @@ export default function GradeEntry({ classes, subjects, onSuccess, initialClassI
       setGradeInputs(inputs);
       setStep(2);
     } catch {
-      toast.error('Failed to load existing grades.');
+      toast.error(t.grades.loadFailed);
     } finally {
       setLoadingGrades(false);
     }
@@ -93,13 +94,13 @@ export default function GradeEntry({ classes, subjects, onSuccess, initialClassI
         );
       });
     });
-    if (!promises.length) { toast.error('No grades to save.'); setSaving(false); return; }
+    if (!promises.length) { toast.error(t.grades.nothingToSave); setSaving(false); return; }
     try {
       await Promise.all(promises);
-      toast.success(`Saved ${promises.length} grade(s).`);
+      toast.success(t.grades.savedCount(promises.length));
       onSuccess?.();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to save some grades.');
+      toast.error(err.message || t.grades.saveSomeFailed);
     } finally { setSaving(false); }
   }
 

@@ -4,6 +4,7 @@ import GradeEntry from './GradeEntry';
 import Button from '../common/Button';
 import Modal from '../common/Modal';
 import Spinner from '../common/Spinner';
+import t from '../../locales/he';
 
 export default function GradeClassView({ classes, classSubjects, activeClassId, gradesLoading, onSelectClass, onSelectSubject, subjects, onGradeEntered }) {
   const [showModal, setShowModal] = useState(false);
@@ -24,7 +25,7 @@ export default function GradeClassView({ classes, classSubjects, activeClassId, 
             </button>
           ))}
         </div>
-        <Button size="sm" onClick={() => setShowModal(true)}>ENTER/EDIT GRADES</Button>
+        <Button size="sm" onClick={() => setShowModal(true)}>{t.grades.enterOrEdit}</Button>
       </div>
 
       {gradesLoading ? (
@@ -35,7 +36,7 @@ export default function GradeClassView({ classes, classSubjects, activeClassId, 
             const total = Object.values(examTypes).reduce((a, arr) => a + arr.length, 0);
             return (
               <GradeFolderCard key={subName} icon="📁" label={subName}
-                count={`${total} grade${total !== 1 ? 's' : ''}`}
+                count={t.grades.count(total)}
                 onClick={() => onSelectSubject(subName)} />
             );
           })}
@@ -43,12 +44,12 @@ export default function GradeClassView({ classes, classSubjects, activeClassId, 
       ) : (
         <div className="card p-10 text-center text-gray-400">
           <p className="text-4xl mb-3">📂</p>
-          <p className="text-sm">No grades entered for this class yet.</p>
-          <p className="text-xs mt-1">Click "+ Enter Grade" to add the first one.</p>
+          <p className="text-sm">{t.grades.noneForClass}</p>
+          <p className="text-xs mt-1">{t.grades.addFirstHint}</p>
         </div>
       )}
 
-      <Modal isOpen={showModal} onClose={() => setShowModal(false)} title="Enter Grades" size="xl">
+      <Modal isOpen={showModal} onClose={() => setShowModal(false)} title={t.grades.enterTitle} size="xl">
         <GradeEntry classes={classes} subjects={subjects} initialClassId={activeClassId}
           onSuccess={() => { setShowModal(false); onGradeEntered(); }} />
       </Modal>

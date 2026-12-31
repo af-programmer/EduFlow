@@ -1,7 +1,9 @@
+import t from '../../locales/he';
+
 export default function GradeTableRow({ student, examTypes, gradeInputs, onCellChange }) {
   return (
     <tr className="hover:bg-gray-50">
-      <td className="px-3 py-2 font-medium text-gray-900 sticky left-0 bg-white">{student.name}</td>
+      <td className="px-3 py-2 font-medium text-gray-900 sticky start-0 bg-white">{student.name}</td>
       {examTypes.map((et) => {
         const cell = gradeInputs[student.id]?.[et.code];
         const isExisting = !!cell?.gradeId;
@@ -16,7 +18,7 @@ export default function GradeTableRow({ student, examTypes, gradeInputs, onCellC
                 <button type="button" onClick={() => onCellChange(student.id, et.code, 'value', val === 'fail' ? null : 'fail')}
                   className={`px-3 py-1 rounded-lg text-sm font-bold border transition-all ${val === 'fail' ? 'bg-red-500 text-white border-red-600' : 'bg-white text-gray-400 border-gray-200 hover:border-red-400'}`}>✗</button>
               </div>
-              <input type="text" placeholder="note..." value={cell?.notes ?? ''} onChange={(e) => onCellChange(student.id, et.code, 'notes', e.target.value)}
+              <input type="text" placeholder={t.common.notePlaceholder} value={cell?.notes ?? ''} onChange={(e) => onCellChange(student.id, et.code, 'notes', e.target.value)}
                 className="mt-1 w-full rounded border border-gray-200 bg-white px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-primary-400" />
             </td>
           );
@@ -27,7 +29,7 @@ export default function GradeTableRow({ student, examTypes, gradeInputs, onCellC
             <input type="number" min="0" max={et.max} step={et.code === 'quiz' ? 1 : 0.5} placeholder="—"
               value={cell?.value ?? ''} onChange={(e) => onCellChange(student.id, et.code, 'value', e.target.value)}
               className={`w-16 text-center rounded-lg border px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-primary-400 ${isExisting ? 'border-blue-300 bg-blue-50 text-blue-800' : 'border-gray-200 bg-white'}`} />
-            <input type="text" placeholder="note..." value={cell?.notes ?? ''} onChange={(e) => onCellChange(student.id, et.code, 'notes', e.target.value)}
+            <input type="text" placeholder={t.common.notePlaceholder} value={cell?.notes ?? ''} onChange={(e) => onCellChange(student.id, et.code, 'notes', e.target.value)}
               className="mt-1 w-full rounded border border-gray-200 bg-white px-1 py-0.5 text-xs focus:outline-none focus:ring-1 focus:ring-primary-400" />
           </td>
         );

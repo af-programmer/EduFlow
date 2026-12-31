@@ -82,7 +82,7 @@ export default function GraduatesView() {
               <thead className="bg-gray-50">
                 <tr>
                   {['שם', 'כיתה אחרונה', 'מספר תלמיד', 'ת.ז', 'ציונים'].map(h => (
-                    <th key={h} className="text-right px-3 py-2 text-gray-500 font-medium">{h}</th>
+                    <th key={h} className="text-start px-3 py-2 text-gray-500 font-medium">{h}</th>
                   ))}
                 </tr>
               </thead>

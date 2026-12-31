@@ -10,6 +10,7 @@ import TeacherProfileCard from '../../components/profile/TeacherProfileCard';
 import PrintRequestHistoryList from '../../components/profile/PrintRequestHistoryList';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
+import t from '../../locales/he';
 
 export default function TeacherProfile() {
   const { id } = useParams();
@@ -34,42 +35,42 @@ export default function TeacherProfile() {
     setSending(true);
     try {
       await messagesApi.send({ recipient_id: parseInt(id), subject: data.subject, body: data.body });
-      toast.success('Message sent!');
+      toast.success(t.messages.sent);
       setShowMessageModal(false);
       reset();
-    } catch { toast.error('Failed to send message.'); }
+    } catch { toast.error(t.messages.sendFailed); }
     finally { setSending(false); }
   };
 
   if (loading) return <Spinner className="py-20" />;
   if (!profile) return (
     <div className="text-center py-20 text-gray-400">
-      <p>Teacher not found.</p>
-      <Link to="/secretary/teachers" className="text-primary-600 mt-2 block">← Back to teachers</Link>
+      <p>{t.users.teacherNotFound}</p>
+      <Link to="/secretary/teachers" className="text-primary-600 mt-2 block">→ {t.users.backToTeachers}</Link>
     </div>
   );
 
   return (
     <div className="space-y-5 max-w-4xl">
       <div className="flex items-center justify-between">
-        <Link to="/secretary/teachers" className="text-sm text-gray-500 hover:text-gray-700 flex items-center gap-1">← Back</Link>
-        <Button onClick={() => setShowMessageModal(true)}>✉️ Send Message</Button>
+        <Link to="/secretary/teachers" className="text-sm text-gray-500 hover:text-gray-700 flex items-center gap-1">→ {t.common.back}</Link>
+        <Button onClick={() => setShowMessageModal(true)}>✉️ {t.messages.sendMessage}</Button>
       </div>
       <TeacherProfileCard profile={profile} />
       <PrintRequestHistoryList requests={requests} />
-      <Modal isOpen={showMessageModal} onClose={() => setShowMessageModal(false)} title="Send Message to Teacher">
+      <Modal isOpen={showMessageModal} onClose={() => setShowMessageModal(false)} title={t.messages.sendToTeacher}>
         <form onSubmit={handleSubmit(sendMessage)} className="space-y-4">
           <div>
-            <label className="label">Subject</label>
-            <input {...register('subject')} type="text" className="input" placeholder="Message subject..." />
+            <label className="label">{t.messages.subject}</label>
+            <input {...register('subject')} type="text" className="input" placeholder={t.messages.subjectPlaceholder} />
           </div>
           <div>
-            <label className="label">Message *</label>
-            <textarea {...register('body', { required: true })} rows={5} className="input resize-none" placeholder="Write your message..." />
+            <label className="label">{t.messages.message} *</label>
+            <textarea {...register('body', { required: true })} rows={5} className="input resize-none" placeholder={t.messages.bodyPlaceholder} />
           </div>
           <div className="flex gap-3 justify-end">
-            <Button variant="secondary" type="button" onClick={() => setShowMessageModal(false)}>Cancel</Button>
-            <Button type="submit" loading={sending}>Send Message</Button>
+            <Button variant="secondary" type="button" onClick={() => setShowMessageModal(false)}>{t.common.cancel}</Button>
+            <Button type="submit" loading={sending}>{t.messages.sendMessage}</Button>
           </div>
         </form>
       </Modal>

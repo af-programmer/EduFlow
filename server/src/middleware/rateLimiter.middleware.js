@@ -1,4 +1,5 @@
 const rateLimit = require('express-rate-limit');
+const t = require('../locales/he');
 
 const isDev = process.env.NODE_ENV !== 'production';
 
@@ -7,7 +8,7 @@ const globalLimiter = rateLimit({
   max: parseInt(process.env.RATE_LIMIT_MAX) || (isDev ? 1000 : 100),
   standardHeaders: true,
   legacyHeaders: false,
-  message: { success: false, message: 'Too many requests. Please try again later.' },
+  message: { success: false, message: t.errors.tooManyRequests },
 });
 
 const authLimiter = rateLimit({
@@ -15,7 +16,7 @@ const authLimiter = rateLimit({
   max: isDev ? 100 : 10,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { success: false, message: 'Too many login attempts. Please try again in 15 minutes.' },
+  message: { success: false, message: t.errors.tooManyLogins },
 });
 
 module.exports = { globalLimiter, authLimiter };

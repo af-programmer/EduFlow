@@ -1,3 +1,5 @@
+import t from '../../locales/he';
+
 export default function LibrarySubjectGroup({ subjectName, files, onPrint, onDownload, onEdit, onDelete }) {
   return (
     <div className="card overflow-hidden">
@@ -14,10 +16,10 @@ export default function LibrarySubjectGroup({ subjectName, files, onPrint, onDow
               <p className="text-xs text-gray-400">{(f.file_size / 1024).toFixed(1)} KB</p>
             </div>
             <div className="flex gap-2 flex-shrink-0 items-center">
-              <button onClick={() => onPrint(f)} title="Print this file" className="text-lg hover:scale-110 transition-transform">🖨️</button>
-              <button onClick={() => onDownload(f)} title="Download" className="text-lg hover:scale-110 transition-transform">⬇️</button>
-              <button onClick={() => onEdit(f)} title="Edit" className="text-lg hover:scale-110 transition-transform">✏️</button>
-              <button onClick={() => onDelete(f.id)} title="Delete" className="text-lg hover:scale-110 transition-transform text-red-400 hover:text-red-600">🗑️</button>
+              <button onClick={() => onPrint(f)} title={t.library.printFile} className="text-lg hover:scale-110 transition-transform">🖨️</button>
+              <button onClick={() => onDownload(f)} title={t.common.download} className="text-lg hover:scale-110 transition-transform">⬇️</button>
+              <button onClick={() => onEdit(f)} title={t.common.edit} className="text-lg hover:scale-110 transition-transform">✏️</button>
+              <button onClick={() => onDelete(f.id)} title={t.common.delete} className="text-lg hover:scale-110 transition-transform text-red-400 hover:text-red-600">🗑️</button>
             </div>
           </div>
         ))}

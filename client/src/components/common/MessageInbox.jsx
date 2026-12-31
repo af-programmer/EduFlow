@@ -5,6 +5,7 @@ import Spinner from './Spinner';
 import toast from 'react-hot-toast';
 import MessageListPanel from './MessageListPanel';
 import MessageDetailPanel from './MessageDetailPanel';
+import t from '../../locales/he';
 
 export default function MessageInbox({ onUnreadChange, refreshKey }) {
   const [messages, setMessages] = useState([]);
@@ -43,7 +44,7 @@ export default function MessageInbox({ onUnreadChange, refreshKey }) {
       await messagesApi.delete(msg.id);
       setMessages((prev) => prev.filter((m) => m.id !== msg.id));
       if (selected?.id === msg.id) setSelected(null);
-    } catch { toast.error('Failed to delete message.'); }
+    } catch { toast.error(t.messages.deleteFailed); }
   };
 
   if (loading) return <Spinner className="py-20" />;

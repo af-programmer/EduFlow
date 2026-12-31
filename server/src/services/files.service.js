@@ -2,6 +2,7 @@ const path = require('path');
 const filesDAL = require('../dal/files.dal');
 const { UPLOAD_DIR } = require('../config/multer');
 const AppError = require('../utils/AppError');
+const t = require('../locales/he');
 
 const TEACHER_ROLES = ['teacher', 'Educator'];
 const PRINT_STAFF_ROLES = ['secretary', 'admin'];
@@ -29,7 +30,7 @@ async function canAccess(storedName, user) {
 // Unknown and forbidden files give the same answer, so names cannot be probed.
 async function getFilePath(storedName, user) {
   const isPlainName = path.basename(storedName) === storedName;
-  if (!isPlainName || !(await canAccess(storedName, user))) throw new AppError('File not found.', 404);
+  if (!isPlainName || !(await canAccess(storedName, user))) throw new AppError(t.errors.fileNotFound, 404);
   return path.join(UPLOAD_DIR, storedName);
 }
 

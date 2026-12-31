@@ -3,6 +3,8 @@ import { useParams, Link, Navigate } from 'react-router-dom';
 import apiFetch from '../../api/apiFetch';
 import Spinner from '../../components/common/Spinner';
 import toast from 'react-hot-toast';
+import t from '../../locales/he';
+import { formatDate } from '../../utils/formatDate';
 
 export default function ClassRoster() {
   const { classId } = useParams();
@@ -17,13 +19,13 @@ export default function ClassRoster() {
     ])
       .then(([studentsRes, classRes]) => {
         setStudents(studentsRes.data.data || []);
-        setClassName(classRes.data.data?.name || `Class ${classId}`);
+        setClassName(classRes.data.data?.name || t.classes.named(classId));
       })
       .catch((err) => {
         if (err.status === 403) {
           setAllowed(false);
         } else {
-          toast.error('Failed to load roster.');
+          toast.error(t.classes.rosterFailed);
           setStudents([]);
         }
       });
@@ -35,25 +37,25 @@ export default function ClassRoster() {
   return (
     <div className="space-y-5 max-w-3xl">
       <div className="flex items-center gap-4">
-        <Link to="/teacher/grades" className="text-sm text-gray-500 hover:text-gray-700">← Back</Link>
-        <h2 className="text-xl font-bold text-gray-900">{className} — Roster</h2>
-        <span className="ml-auto text-sm text-gray-400">{students.length} students</span>
+        <Link to="/teacher/grades" className="text-sm text-gray-500 hover:text-gray-700">→ {t.common.back}</Link>
+        <h2 className="text-xl font-bold text-gray-900">{className} — {t.classes.roster}</h2>
+        <span className="ms-auto text-sm text-gray-400">{students.length} {t.students.students}</span>
       </div>
 
       <div className="card overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-gray-50">
             <tr>
-              <th className="text-left px-4 py-3 text-gray-500 font-medium w-10">#</th>
-              <th className="text-left px-4 py-3 text-gray-500 font-medium">Student Name</th>
-              <th className="text-left px-4 py-3 text-gray-500 font-medium">ID Number</th>
-              <th className="text-left px-4 py-3 text-gray-500 font-medium">Student #</th>
-              <th className="text-left px-4 py-3 text-gray-500 font-medium">Father's Phone</th>
-              <th className="text-left px-4 py-3 text-gray-500 font-medium">Mother's Phone</th>
-              <th className="text-left px-4 py-3 text-gray-500 font-medium">Home Phone</th>
-              <th className="text-left px-4 py-3 text-gray-500 font-medium">Parent Email</th>
-              <th className="text-left px-4 py-3 text-gray-500 font-medium">Date of Birth</th>
-              <th className="text-left px-4 py-3 text-gray-500 font-medium w-32">Notes</th>
+              <th className="text-start px-4 py-3 text-gray-500 font-medium w-10">#</th>
+              <th className="text-start px-4 py-3 text-gray-500 font-medium">{t.students.name}</th>
+              <th className="text-start px-4 py-3 text-gray-500 font-medium">{t.students.idNumber}</th>
+              <th className="text-start px-4 py-3 text-gray-500 font-medium">{t.students.number}</th>
+              <th className="text-start px-4 py-3 text-gray-500 font-medium">{t.students.fatherPhone}</th>
+              <th className="text-start px-4 py-3 text-gray-500 font-medium">{t.students.motherPhone}</th>
+              <th className="text-start px-4 py-3 text-gray-500 font-medium">{t.students.homePhone}</th>
+              <th className="text-start px-4 py-3 text-gray-500 font-medium">{t.students.parentEmail}</th>
+              <th className="text-start px-4 py-3 text-gray-500 font-medium">{t.students.birthDate}</th>
+              <th className="text-start px-4 py-3 text-gray-500 font-medium w-32">{t.common.notes}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-50">
@@ -67,7 +69,7 @@ export default function ClassRoster() {
                 <td className="px-4 py-3 text-gray-600">{s.phone_mother || '—'}</td>
                 <td className="px-4 py-3 text-gray-600">{s.phone_home || '—'}</td>
                 <td className="px-4 py-3 text-gray-600">{s.parent_email || '—'}</td>
-                <td className="px-4 py-3 text-gray-600">{s.date_of_birth ? new Date(s.date_of_birth).toLocaleDateString('en-GB') : '—'}</td>
+                <td className="px-4 py-3 text-gray-600">{s.date_of_birth ? formatDate(s.date_of_birth) : '—'}</td>
                 <td className="px-4 py-3">
                   <div className="h-7 w-24 border border-gray-200 rounded" />
                 </td>
@@ -76,7 +78,7 @@ export default function ClassRoster() {
           </tbody>
         </table>
         {students.length === 0 && (
-          <p className="text-center py-10 text-gray-400 text-sm">No students in this class.</p>
+          <p className="text-center py-10 text-gray-400 text-sm">{t.students.noneInClass}</p>
         )}
       </div>
 
@@ -85,7 +87,7 @@ export default function ClassRoster() {
           onClick={() => window.print()}
           className="btn-ghost text-sm px-4 py-2"
         >
-          🖨️ Print Roster
+          🖨️ {t.classes.printRoster}
         </button>
       </div>
     </div>

@@ -2,12 +2,13 @@ const gradesDAL = require('../dal/grades.dal');
 const teacherAssignmentsDAL = require('../dal/teacherAssignments.dal');
 const classesDAL = require('../dal/classes.dal');
 const AppError = require('../utils/AppError');
+const t = require('../locales/he');
 
 async function assertStudentInTeacherClasses(teacherId, studentId) {
   const classes = await teacherAssignmentsDAL.getTeacherClasses(teacherId);
   const classIds = classes.map((c) => c.id);
   const rows = await gradesDAL.findStudentInClasses(studentId, classIds);
-  if (!rows.length) throw new AppError('Student not found in your classes.', 403);
+  if (!rows.length) throw new AppError(t.errors.studentNotInYourClasses, 403);
   return classIds;
 }
 
@@ -31,7 +32,7 @@ async function createGrade(teacherId, { student_id, subject_id, exam_type_id, gr
 
   const subjects = await teacherAssignmentsDAL.getTeacherSubjects(teacherId);
   if (!subjects.some((s) => s.id === parseInt(subject_id)))
-    throw new AppError('You are not assigned to teach this subject.', 403);
+    throw new AppError(t.errors.subjectNotAssigned, 403);
 
   await assertStudentInTeacherClasses(teacherId, student_id);
 
@@ -44,7 +45,7 @@ async function createGrade(teacherId, { student_id, subject_id, exam_type_id, gr
 
 async function updateGrade(teacherId, gradeId, fields) {
   const owned = await gradesDAL.verifyTeacherOwnership(gradeId, teacherId);
-  if (!owned) throw new AppError('Grade not found or access denied.', 403);
+  if (!owned) throw new AppError(t.errors.gradeNotFound, 403);
   await gradesDAL.update(gradeId, fields);
   return gradesDAL.findById(gradeId);
 }
@@ -58,7 +59,7 @@ async function getStudentGrades(studentId, requestingUser) {
     const homeroomClasses = await teacherAssignmentsDAL.getHomeroomClasses(requestingUser.id);
     const classIds = homeroomClasses.map((c) => c.id);
     const rows = await gradesDAL.findStudentInClasses(studentId, classIds);
-    if (!rows.length) throw new AppError('Student not found in your classes.', 403);
+    if (!rows.length) throw new AppError(t.errors.studentNotInYourClasses, 403);
     return gradesDAL.findByStudent(studentId);
   }
   if (requestingUser.role === 'teacher') {

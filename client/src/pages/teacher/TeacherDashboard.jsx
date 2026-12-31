@@ -10,6 +10,7 @@ import DailyQuote from '../../components/common/DailyQuote';
 import StatCard from '../../components/common/StatCard';
 import ClassesSubjectsCard from '../../components/dashboard/ClassesSubjectsCard';
 import RecentPrintRequestsCard from '../../components/dashboard/RecentPrintRequestsCard';
+import t from '../../locales/he';
 
 export default function TeacherDashboard() {
   const { user } = useAuthStore();
@@ -55,11 +56,11 @@ export default function TeacherDashboard() {
       <DailyQuote role="teacher" />
 
       <div className="card p-6 bg-gradient-to-r from-primary-600 to-primary-800 text-white">
-        <h2 className="text-2xl font-bold">Good day, {user?.name}! 👋</h2>
+        <h2 className="text-2xl font-bold">{t.teacher.greeting(user?.name)}</h2>
         <p className="mt-1 text-white/80">
           {isHomeroom
-            ? `You educate ${profile?.homeroomClasses?.length || 0} classes and teach ${profile?.subjects?.length || 0} subjects.`
-            : `You teach ${profile?.subjects?.length || 0} subject${(profile?.subjects?.length || 0) !== 1 ? 's' : ''} across ${profile?.classes?.length || 0} class${(profile?.classes?.length || 0) !== 1 ? 'es' : ''}.`
+            ? t.teacher.homeroomSummary(profile?.homeroomClasses?.length || 0, profile?.subjects?.length || 0)
+            : t.teacher.summary(profile?.subjects?.length || 0, profile?.classes?.length || 0)
           }
         </p>
       </div>
@@ -67,13 +68,13 @@ export default function TeacherDashboard() {
       {/* Homeroom classes banner — EDUCATOR only */}
       {isHomeroom && profile?.homeroomClasses?.length > 0 && (
         <div className="card p-5">
-          <h3 className="font-semibold text-gray-900 mb-3">🏠 My Homeroom Classes</h3>
+          <h3 className="font-semibold text-gray-900 mb-3">🏠 {t.classes.myHomeroom}</h3>
           <div className="flex flex-wrap gap-3">
             {profile.homeroomClasses.map((cls) => (
               <div key={cls.id} className="flex items-center gap-3 px-4 py-3 rounded-xl bg-primary-50 border border-primary-200">
                 <div>
                   <p className="font-semibold text-primary-800">{cls.name}</p>
-                  <p className="text-xs text-primary-600">{cls.grade_level} · {cls.student_count} students</p>
+                  <p className="text-xs text-primary-600">{cls.grade_level} · {cls.student_count} {t.students.students}</p>
                 </div>
               </div>
             ))}
@@ -84,13 +85,13 @@ export default function TeacherDashboard() {
       {/* Stat cards — homeroom sees Classes link; professional sees Subjects count */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {isHomeroom ? (
-          <StatCard label="My Classes" value={profile?.homeroomClasses?.length || 0} icon="🏫" color="bg-blue-100" to="/teacher/classes" />
+          <StatCard label={t.nav.myClasses} value={profile?.homeroomClasses?.length || 0} icon="🏫" color="bg-blue-100" to="/teacher/classes" />
         ) : (
-          <StatCard label="My Subjects" value={profile?.subjects?.length || 0} icon="📖" color="bg-blue-100" />
+          <StatCard label={t.subjects.mySubjects} value={profile?.subjects?.length || 0} icon="📖" color="bg-blue-100" />
         )}
-        <StatCard label="Print Requests" value={recentRequests.length} icon="🖨️" color="bg-purple-100" to="/teacher/print-requests" />
-        <StatCard label="Unread Messages" value={unreadMessages} icon="✉️" color="bg-pink-100" to="/teacher/messages" />
-        <StatCard label="Notifications" value={unreadCount} icon="🔔" color="bg-yellow-100" />
+        <StatCard label={t.nav.printRequests} value={recentRequests.length} icon="🖨️" color="bg-purple-100" to="/teacher/print-requests" />
+        <StatCard label={t.messages.unread} value={unreadMessages} icon="✉️" color="bg-pink-100" to="/teacher/messages" />
+        <StatCard label={t.notifications.title} value={unreadCount} icon="🔔" color="bg-yellow-100" />
       </div>
 
       <div className="grid lg:grid-cols-2 gap-6">
@@ -99,8 +100,8 @@ export default function TeacherDashboard() {
           {rosterClass && (
             <div className="card p-5">
               <div className="flex items-center justify-between mb-3">
-                <h4 className="font-semibold text-gray-900">Class {rosterClass.name} — Students</h4>
-                <button onClick={() => { setRosterClass(null); setRosterStudents(null); }} className="text-xs text-gray-400 hover:text-gray-600">✕ Close</button>
+                <h4 className="font-semibold text-gray-900">{t.classes.named(rosterClass.name)} — {t.students.students}</h4>
+                <button onClick={() => { setRosterClass(null); setRosterStudents(null); }} className="text-xs text-gray-400 hover:text-gray-600">✕ {t.common.close}</button>
               </div>
               {rosterLoading ? (
                 <Spinner className="py-6" />
@@ -109,9 +110,9 @@ export default function TeacherDashboard() {
                   <table className="w-full text-sm">
                     <thead className="bg-gray-50">
                       <tr>
-                        <th className="text-left px-3 py-2 text-gray-500 font-medium w-8">#</th>
-                        <th className="text-left px-3 py-2 text-gray-500 font-medium">Student Name</th>
-                        <th className="text-left px-3 py-2 text-gray-500 font-medium w-40">Notes</th>
+                        <th className="text-start px-3 py-2 text-gray-500 font-medium w-8">#</th>
+                        <th className="text-start px-3 py-2 text-gray-500 font-medium">{t.students.name}</th>
+                        <th className="text-start px-3 py-2 text-gray-500 font-medium w-40">{t.common.notes}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-50">
@@ -124,7 +125,7 @@ export default function TeacherDashboard() {
                       ))}
                     </tbody>
                   </table>
-                  {!rosterStudents?.length && <p className="text-center py-6 text-gray-400 text-sm">No students in this class.</p>}
+                  {!rosterStudents?.length && <p className="text-center py-6 text-gray-400 text-sm">{t.students.noneInClass}</p>}
                 </div>
               )}
             </div>

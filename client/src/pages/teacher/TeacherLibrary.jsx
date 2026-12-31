@@ -8,6 +8,7 @@ import EditModal from '../../components/library/EditModal';
 import LibrarySubjectGroup from '../../components/library/LibrarySubjectGroup';
 import Spinner from '../../components/common/Spinner';
 import toast from 'react-hot-toast';
+import t from '../../locales/he';
 
 async function downloadFile(id, filename) {
   try {
@@ -16,7 +17,7 @@ async function downloadFile(id, filename) {
     const a = document.createElement('a');
     a.href = url; a.download = filename; a.click();
     URL.revokeObjectURL(url);
-  } catch { toast.error('Download failed.'); }
+  } catch { toast.error(t.common.downloadFailed); }
 }
 
 export default function TeacherLibrary() {
@@ -33,16 +34,16 @@ export default function TeacherLibrary() {
       const [libRes, profRes] = await Promise.all([libraryApi.getAll(), teachersApi.getMe()]);
       setGrouped(libRes.data.grouped || {});
       setSubjects(profRes.data.data?.subjects || []);
-    } catch { toast.error('Failed to load library.'); }
+    } catch { toast.error(t.library.loadFailed); }
     finally { setLoading(false); }
   }, []);
 
   useEffect(() => { load(); }, [load]);
 
   async function handleDelete(id) {
-    if (!confirm('Delete this file?')) return;
-    try { await libraryApi.delete(id); toast.success('Deleted.'); load(); }
-    catch { toast.error('Failed to delete.'); }
+    if (!confirm(t.library.deleteConfirm)) return;
+    try { await libraryApi.delete(id); toast.success(t.common.deleted); load(); }
+    catch { toast.error(t.common.deleteFailed); }
   }
 
   if (loading) return <Spinner className="py-20" />;
@@ -50,14 +51,14 @@ export default function TeacherLibrary() {
   return (
     <div className="space-y-5">
       <div className="flex justify-end">
-        <button onClick={() => setShowUpload(true)} className="btn-primary px-4 py-2">+ Upload File</button>
+        <button onClick={() => setShowUpload(true)} className="btn-primary px-4 py-2">+ {t.library.uploadFile}</button>
       </div>
 
       {Object.keys(grouped).length === 0 ? (
         <div className="card p-16 text-center text-gray-400">
           <div className="text-5xl mb-3">📚</div>
-          <p className="font-medium">Your library is empty</p>
-          <p className="text-sm mt-1">Upload files to organize your print materials by subject.</p>
+          <p className="font-medium">{t.library.empty}</p>
+          <p className="text-sm mt-1">{t.library.emptyHint}</p>
         </div>
       ) : Object.entries(grouped).map(([subjectName, files]) => (
         <LibrarySubjectGroup key={subjectName} subjectName={subjectName} files={files}

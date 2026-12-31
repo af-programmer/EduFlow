@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import Modal from './Modal';
 import { rolloverApi } from '../../api/rolloverApi';
 import { toast } from 'react-hot-toast';
+import t from '../../locales/he';
 
 const STEPS = { PREVIEW: 'preview', CONFIG: 'config', OTP: 'otp', DONE: 'done' };
 const OTP_TTL = 5 * 60;
@@ -25,7 +26,7 @@ export default function YearRolloverModal({ isOpen, onClose }) {
     setLoading(true);
     rolloverApi.getPreview()
       .then(res => setPreview(res.data.data))
-      .catch(() => toast.error('Failed to load preview.'))
+      .catch(() => toast.error(t.rollover.previewFailed))
       .finally(() => setLoading(false));
   }, [isOpen]);
 
@@ -34,7 +35,7 @@ export default function YearRolloverModal({ isOpen, onClose }) {
     setSecondsLeft(OTP_TTL);
     const interval = setInterval(() => {
       setSecondsLeft(s => {
-        if (s <= 1) { clearInterval(interval); setStep(STEPS.CONFIG); toast.error('OTP expired.'); return 0; }
+        if (s <= 1) { clearInterval(interval); setStep(STEPS.CONFIG); toast.error(t.rollover.otpExpired); return 0; }
         return s - 1;
       });
     }, 1000);
@@ -42,17 +43,17 @@ export default function YearRolloverModal({ isOpen, onClose }) {
   }, [step]);
 
   const handleRequestOtp = useCallback(async () => {
-    if (!password) return toast.error('Please enter your admin password.');
+    if (!password) return toast.error(t.rollover.passwordRequired);
     setLoading(true);
     try {
       await rolloverApi.requestOtp();
       setStep(STEPS.OTP);
-    } catch { toast.error('Failed to generate OTP.'); }
+    } catch { toast.error(t.rollover.otpFailed); }
     finally { setLoading(false); }
   }, [password]);
 
   const handleExecute = useCallback(async () => {
-    if (otp.length !== 6) return toast.error('Please enter the 6-digit code.');
+    if (otp.length !== 6) return toast.error(t.rollover.otpRequired);
     setLoading(true);
     try {
       const newYearClasses = preview?.levels
@@ -61,7 +62,7 @@ export default function YearRolloverModal({ isOpen, onClose }) {
       const res = await rolloverApi.execute(otp, password, newYearClasses);
       setResult(res.data.data);
       setStep(STEPS.DONE);
-    } catch (err) { toast.error(err.message || 'Rollover failed.'); }
+    } catch (err) { toast.error(err.message || t.rollover.failed); }
     finally { setLoading(false); }
   }, [otp, password, newClassCount, preview]);
 

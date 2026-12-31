@@ -3,6 +3,7 @@ const usersDAL = require('../dal/users.dal');
 const teacherAssignmentsDAL = require('../dal/teacherAssignments.dal');
 const AppError = require('../utils/AppError');
 const { paginate, paginateResponse } = require('../utils/paginate');
+const t = require('../locales/he');
 
 const TEACHER_ROLES = ['teacher', 'Educator'];
 
@@ -14,16 +15,16 @@ async function getAllUsers({ role, search, page = 1, limit = 20 }) {
 
 async function getUserById(id) {
   const user = await usersDAL.findById(id);
-  if (!user) throw new AppError('User not found.', 404);
+  if (!user) throw new AppError(t.errors.userNotFound, 404);
   return user;
 }
 
 async function createUser({ name, email, password, role, phone, phone2, homeroom_class_ids }) {
   const existing = await usersDAL.findByEmail(email);
-  if (existing) throw new AppError('A user with this email already exists.', 409);
+  if (existing) throw new AppError(t.errors.emailTaken, 409);
 
   const roleId = await usersDAL.getRoleId(role);
-  if (!roleId) throw new AppError('Invalid role.', 400);
+  if (!roleId) throw new AppError(t.errors.invalidRole, 400);
 
   const password_hash = await bcrypt.hash(password, 12);
   const id = await usersDAL.create({ name, email, role_id: roleId, phone, phone2 });
@@ -38,7 +39,7 @@ async function createUser({ name, email, password, role, phone, phone2, homeroom
 
 async function updateUser(id, fields) {
   const user = await usersDAL.findById(id);
-  if (!user) throw new AppError('User not found.', 404);
+  if (!user) throw new AppError(t.errors.userNotFound, 404);
   await usersDAL.update(id, fields);
   return usersDAL.findById(id);
 }
@@ -49,35 +50,35 @@ async function updateAvatar(userId, avatarUrl) {
 
 async function deleteUser(id) {
   const user = await usersDAL.findById(id);
-  if (!user) throw new AppError('User not found.', 404);
+  if (!user) throw new AppError(t.errors.userNotFound, 404);
   const deleted = await usersDAL.remove(id);
-  if (!deleted) throw new AppError('Failed to delete user.', 500);
+  if (!deleted) throw new AppError(t.errors.userDeleteFailed, 500);
 }
 
 async function toggleSuspend(id, suspend) {
   const user = await usersDAL.findById(id);
-  if (!user) throw new AppError('User not found.', 404);
+  if (!user) throw new AppError(t.errors.userNotFound, 404);
   await usersDAL.setSuspended(id, suspend);
   return { id, is_suspended: suspend };
 }
 
 async function assignClasses(teacherId, classIds) {
   const user = await usersDAL.findById(teacherId);
-  if (!user) throw new AppError('User not found.', 404);
-  if (!TEACHER_ROLES.includes(user.role)) throw new AppError('Only teachers can be assigned to classes.', 400);
+  if (!user) throw new AppError(t.errors.userNotFound, 404);
+  if (!TEACHER_ROLES.includes(user.role)) throw new AppError(t.errors.classesOnlyForTeachers, 400);
   await teacherAssignmentsDAL.assignClasses(teacherId, classIds);
 }
 
 async function assignSubjects(teacherId, subjectIds) {
   const user = await usersDAL.findById(teacherId);
-  if (!user) throw new AppError('User not found.', 404);
-  if (!TEACHER_ROLES.includes(user.role)) throw new AppError('Only teachers can be assigned to subjects.', 400);
+  if (!user) throw new AppError(t.errors.userNotFound, 404);
+  if (!TEACHER_ROLES.includes(user.role)) throw new AppError(t.errors.subjectsOnlyForTeachers, 400);
   await teacherAssignmentsDAL.assignSubjects(teacherId, subjectIds);
 }
 
 async function getTeacherProfile(teacherId) {
   const user = await usersDAL.findById(teacherId);
-  if (!user) throw new AppError('Teacher not found.', 404);
+  if (!user) throw new AppError(t.errors.teacherNotFound, 404);
   const classes        = await teacherAssignmentsDAL.getTeacherClasses(teacherId);
   const subjects       = await teacherAssignmentsDAL.getTeacherSubjects(teacherId);
   const homeroomClasses = await teacherAssignmentsDAL.getHomeroomClasses(teacherId);
@@ -87,8 +88,8 @@ async function getTeacherProfile(teacherId) {
 // Assigning homeroom classes also flips the user's role between teacher ↔ Educator
 async function assignHomeroomClasses(teacherId, classIds) {
   const user = await usersDAL.findById(teacherId);
-  if (!user) throw new AppError('User not found.', 404);
-  if (!TEACHER_ROLES.includes(user.role)) throw new AppError('Only teachers can be Educators.', 400);
+  if (!user) throw new AppError(t.errors.userNotFound, 404);
+  if (!TEACHER_ROLES.includes(user.role)) throw new AppError(t.errors.educatorsOnlyTeachers, 400);
 
   await teacherAssignmentsDAL.assignHomeroomClasses(teacherId, classIds);
 

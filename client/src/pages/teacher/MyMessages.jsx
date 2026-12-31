@@ -4,6 +4,7 @@ import Button from '../../components/common/Button';
 import MessageInbox from '../../components/common/MessageInbox';
 import ComposeMessageModal from '../../components/common/ComposeMessageModal';
 import useAuthStore from '../../store/authStore';
+import t from '../../locales/he';
 
 export default function MyMessages() {
   const { user } = useAuthStore();
@@ -15,11 +16,11 @@ export default function MyMessages() {
 
   useEffect(() => {
     const requests = [
-      teachersApi.getSecretaries().then((r) => (r.data.data || []).map((u) => ({ ...u, _group: 'Secretary' }))),
+      teachersApi.getSecretaries().then((r) => (r.data.data || []).map((u) => ({ ...u, _group: t.roles.secretary }))),
     ];
     if (isHomeroom) {
       requests.push(
-        teachersApi.getMyHomeroomTeachers().then((r) => (r.data.data || []).map((u) => ({ ...u, _group: 'Teacher (my class)' })))
+        teachersApi.getMyHomeroomTeachers().then((r) => (r.data.data || []).map((u) => ({ ...u, _group: t.messages.myClassTeacher })))
       );
     }
     Promise.all(requests)
@@ -30,7 +31,7 @@ export default function MyMessages() {
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <Button onClick={() => setShowModal(true)}>✉️ New Message</Button>
+        <Button onClick={() => setShowModal(true)}>✉️ {t.messages.new}</Button>
       </div>
 
       <MessageInbox refreshKey={inboxKey} />

@@ -1,5 +1,6 @@
 const classesService = require('../services/classes.service');
 const asyncWrapper = require('../utils/asyncWrapper');
+const t = require('../locales/he');
 
 const TEACHER_ROLES = ['teacher', 'Educator'];
 
@@ -23,7 +24,7 @@ const authorizeClassAccess = asyncWrapper(async (req, res, next) => {
       return next();
     }
   }
-  return res.status(403).json({ success: false, message: 'Access denied.' });
+  return res.status(403).json({ success: false, message: t.errors.accessDenied });
 });
 
 const getStudents = asyncWrapper(async (req, res) => {
@@ -53,7 +54,7 @@ const deleteStudent = asyncWrapper(async (req, res) => {
 
 const requestOtp = asyncWrapper(async (req, res) => {
   await classesService.generateOtp(req.user.id);
-  res.json({ success: true, message: 'OTP sent to your email.' });
+  res.json({ success: true, message: t.success.otpSent });
 });
 
 const previewRollover = asyncWrapper(async (req, res) => {
@@ -63,8 +64,8 @@ const previewRollover = asyncWrapper(async (req, res) => {
 
 const executeRollover = asyncWrapper(async (req, res) => {
   const { otp, password, newYearClasses } = req.body;
-  if (!otp) return res.status(400).json({ success: false, message: 'OTP is required.' });
-  if (!password) return res.status(400).json({ success: false, message: 'Password is required.' });
+  if (!otp) return res.status(400).json({ success: false, message: t.errors.otpRequired });
+  if (!password) return res.status(400).json({ success: false, message: t.errors.passwordRequired });
   const result = await classesService.executeRollover(req.user.id, otp, password, newYearClasses);
   res.json({ success: true, data: result });
 });

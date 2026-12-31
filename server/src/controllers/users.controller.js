@@ -1,5 +1,6 @@
 const usersService = require('../services/users.service');
 const asyncWrapper = require('../utils/asyncWrapper');
+const t = require('../locales/he');
 
 const getAll = asyncWrapper(async (req, res) => {
   const { role, search, page, limit } = req.query;
@@ -24,7 +25,7 @@ const create = asyncWrapper(async (req, res) => {
 
 const requireSelfOrAdmin = (req, res, next) => {
   if (req.user.role === 'admin' || Number(req.user.id) === parseInt(req.params.id, 10)) return next();
-  return res.status(403).json({ success: false, message: 'Forbidden.' });
+  return res.status(403).json({ success: false, message: t.errors.accessDenied });
 };
 
 const updateSelf = asyncWrapper(async (req, res) => {
@@ -42,7 +43,7 @@ const update = asyncWrapper(async (req, res) => {
 
 const remove = asyncWrapper(async (req, res) => {
   await usersService.deleteUser(req.params.id);
-  res.json({ success: true, message: 'User deleted successfully.' });
+  res.json({ success: true, message: t.success.userDeleted });
 });
 
 const suspend = asyncWrapper(async (req, res) => {
@@ -53,21 +54,21 @@ const suspend = asyncWrapper(async (req, res) => {
 
 const assignClasses = asyncWrapper(async (req, res) => {
   await usersService.assignClasses(req.params.id, req.body.classIds);
-  res.json({ success: true, message: 'Classes assigned successfully.' });
+  res.json({ success: true, message: t.success.classesAssigned });
 });
 
 const assignSubjects = asyncWrapper(async (req, res) => {
   await usersService.assignSubjects(req.params.id, req.body.subjectIds);
-  res.json({ success: true, message: 'Subjects assigned successfully.' });
+  res.json({ success: true, message: t.success.subjectsAssigned });
 });
 
 const assignHomeroomClasses = asyncWrapper(async (req, res) => {
   await usersService.assignHomeroomClasses(req.params.id, req.body.classIds || []);
-  res.json({ success: true, message: 'Homeroom classes assigned successfully.' });
+  res.json({ success: true, message: t.success.homeroomAssigned });
 });
 
 const uploadAvatar = asyncWrapper(async (req, res) => {
-  if (!req.file) return res.status(400).json({ success: false, message: 'No file uploaded.' });
+  if (!req.file) return res.status(400).json({ success: false, message: t.errors.noFileUploaded });
   const avatarUrl = `/uploads/${req.file.filename}`;
   await usersService.updateAvatar(req.user.id, avatarUrl);
   res.json({ success: true, data: { avatar_url: avatarUrl } });

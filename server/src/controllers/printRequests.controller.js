@@ -1,12 +1,13 @@
 const printRequestsService = require('../services/printRequests.service');
 const printCoverService = require('../services/printCover.service');
 const asyncWrapper = require('../utils/asyncWrapper');
+const t = require('../locales/he');
 
 const create = asyncWrapper(async (req, res) => {
   const files = req.files || (req.file ? [req.file] : []);
   if (typeof req.body.class_ids === 'string') {
     try { req.body.class_ids = JSON.parse(req.body.class_ids); }
-    catch { return res.status(400).json({ success: false, message: 'Invalid class_ids format.' }); }
+    catch { return res.status(400).json({ success: false, message: t.errors.invalidClassList }); }
   }
   if (req.body.lesson_date) {
     req.body.lesson_date = req.body.lesson_date.toString().slice(0, 10);
@@ -18,8 +19,8 @@ const create = asyncWrapper(async (req, res) => {
   if (notifNS) {
     const payload = {
       type:       isUrgent ? 'urgent_request' : 'print_request',
-      title:      isUrgent ? '🚨 Urgent Print Request' : '🖨️ New Print Request',
-      content:    `New ${req.body.priority || 'normal'} print request submitted.`,
+      title:      `${isUrgent ? '🚨' : '🖨️'} ${t.notifications.printRequestTitle(isUrgent)}`,
+      content:    t.notifications.printRequestBody(t.priority[req.body.priority || 'normal']),
       created_at: new Date().toISOString(),
     };
     notifNS.to('role:secretary').emit('notification', payload);
@@ -47,8 +48,8 @@ const updateStatus = asyncWrapper(async (req, res) => {
     if (notifNS && request.teacher_id) {
       notifNS.to(`user:${request.teacher_id}`).emit('notification', {
         type: 'print_completed',
-        title: '✅ Print Request Completed',
-        content: 'Your print request has been marked as completed.',
+        title: t.notifications.printCompletedTitle,
+        content: t.notifications.printCompletedBody,
       });
     }
   }
@@ -67,7 +68,7 @@ const getCover = asyncWrapper(async (req, res) => {
 
 const remove = asyncWrapper(async (req, res) => {
   await printRequestsService.deleteRequest(req.params.id, req.user.id, req.user.role);
-  res.json({ success: true, message: 'Print request deleted.' });
+  res.json({ success: true, message: t.success.printRequestDeleted });
 });
 
 const getHistory = asyncWrapper(async (req, res) => {

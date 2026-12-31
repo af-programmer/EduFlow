@@ -41,56 +41,56 @@ ALTER TABLE quotes MODIFY role VARCHAR(50) NOT NULL;
 INSERT INTO roles (name) VALUES ('admin'), ('secretary'), ('teacher'), ('Educator');
 
 INSERT INTO grade_levels (code, label) VALUES
-  ('9','9th Grade'), ('10','10th Grade'),
-  ('11','11th Grade'), ('12','12th Grade');
+  ('9','כיתה ט׳'), ('10','כיתה י׳'),
+  ('11','כיתה י״א'), ('12','כיתה י״ב');
 
 INSERT INTO print_priorities (code, label, sort_order) VALUES
-  ('normal','Normal',3), ('important','Important',2), ('urgent','Urgent',1);
+  ('normal','רגילה',3), ('important','חשובה',2), ('urgent','דחופה',1);
 
 INSERT INTO print_statuses (code, label, sort_order) VALUES
-  ('pending','Pending',1), ('in_progress','In Progress',2),
-  ('printed','Printed',3), ('completed','Completed',4);
+  ('pending','ממתינה',1), ('in_progress','בטיפול',2),
+  ('printed','הודפסה',3), ('completed','הושלמה',4);
 
 INSERT INTO exam_types (code, label) VALUES
-  ('quiz','Quiz'), ('test','Test'),
-  ('midterm','Midterm Exam'), ('final','Final Exam'), ('homework','Homework');
+  ('quiz','בוחן'), ('test','מבחן'),
+  ('midterm','מבחן מחצית'), ('final','מבחן מסכם'), ('homework','שיעורי בית');
 
 -- ── Quotes ────────────────────────────────────────────────────
 INSERT INTO quotes (role, text) VALUES
-  ('admin','Leadership is not about rank or title — it is about influence, impact, and the inspiration you spark in others.'),
-  ('admin','Education is not the filling of a vessel, but the kindling of a flame.'),
-  ('admin','A great principal builds people, not just systems.'),
-  ('admin','Vision without action is merely a dream. Vision combined with action can change reality.'),
-  ('admin','Organizational culture is rebuilt every day through respect, listening, and personal example.'),
-  ('teacher','Every child needs at least one adult who believes in them unconditionally.'),
-  ('teacher','A mediocre teacher tells. A good teacher explains. An exceptional teacher inspires.'),
-  ('teacher','The influence of a great teacher echoes forever — you can never know where it ends.'),
-  ('teacher','Teaching is not my profession — teaching is my purpose.'),
-  ('teacher','The words you say to a student today become the inner voice they carry tomorrow.'),
-  ('teacher','Patience is the root of all pedagogical success; the seeds you plant today may bloom years from now.'),
-  ('Educator','A homeroom teacher is the steady heart of a classroom — the one who knows every student by name.'),
-  ('Educator','The best educators shape a community, not just a curriculum.'),
-  ('Educator','Homeroom care is where school becomes more than lessons — it becomes belonging.'),
-  ('Educator','Every student needs a consistent adult who sees their potential and holds them accountable.'),
-  ('secretary','A smile and a kind word are the keys that open every door in a school.'),
-  ('secretary','Order and organisation are the foundation on which great educational work grows.'),
-  ('secretary','The small details are the ones that create the big, successful picture.'),
-  ('secretary','Where there is order, there is room to grow.');
+  ('admin','מנהיגות אינה תפקיד או תואר, אלא השפעה והשראה.'),
+  ('admin','חינוך אינו מילוי של כלי, אלא הדלקה של להבה.'),
+  ('admin','מנהלת טובה בונה אנשים, לא רק מערכות.'),
+  ('admin','חזון בלי מעשה הוא רק חלום. חזון עם מעשה יכול לשנות מציאות.'),
+  ('admin','תרבות ארגונית נבנית כל יום מחדש, בכבוד, בהקשבה ובדוגמה אישית.'),
+  ('teacher','כל ילד צריך לפחות מבוגר אחד שמאמין בו ללא תנאי.'),
+  ('teacher','מורה בינונית מספרת. מורה טובה מסבירה. מורה יוצאת דופן מעוררת השראה.'),
+  ('teacher','השפעתה של מורה טובה נמשכת לעד. אי אפשר לדעת היכן היא נגמרת.'),
+  ('teacher','הוראה היא לא רק מקצוע, היא ייעוד.'),
+  ('teacher','המילים שנאמרות לתלמיד היום הופכות לקול הפנימי שלו מחר.'),
+  ('teacher','סבלנות היא שורש ההצלחה בחינוך. הזרעים של היום יפרחו אולי רק בעוד שנים.'),
+  ('Educator','מחנכת היא הלב היציב של הכיתה, זו שמכירה כל תלמיד בשמו.'),
+  ('Educator','מחנכות טובות בונות קהילה, לא רק תוכנית לימודים.'),
+  ('Educator','בכיתת החינוך בית הספר הופך מאוסף שיעורים לתחושת שייכות.'),
+  ('Educator','כל תלמיד צריך מבוגר קבוע שרואה את הפוטנציאל שלו ומצפה ממנו לממש אותו.'),
+  ('secretary','חיוך ומילה טובה הם המפתחות שפותחים כל דלת בבית הספר.'),
+  ('secretary','סדר וארגון הם היסוד שעליו צומחת עשייה חינוכית.'),
+  ('secretary','הפרטים הקטנים הם שיוצרים את התמונה הגדולה והמוצלחת.'),
+  ('secretary','במקום שיש בו סדר, יש מקום לצמוח.');
 
 -- ── Subjects (12) ─────────────────────────────────────────────
 INSERT INTO subjects (name, description) VALUES
-  ('Mathematics',       'Algebra, Geometry, Calculus'),
-  ('English',           'Literature, Grammar, Writing'),
-  ('Hebrew Literature', 'Classical and Modern Hebrew Texts'),
-  ('History',           'World and Israeli History'),
-  ('Biology',           'Cell Biology, Genetics, Ecology'),
-  ('Chemistry',         'Organic and Inorganic Chemistry'),
-  ('Physics',           'Mechanics, Electricity, Optics'),
-  ('Geography',         'Physical and Human Geography'),
-  ('Computer Science',  'Programming, Algorithms, Data Structures'),
-  ('Art',               'Drawing, Painting, Art History'),
-  ('Physical Education','Sports, Fitness, Teamwork'),
-  ('Civic Education',   'Democracy, Law, Society');
+  ('מתמטיקה',       'אלגברה, גאומטריה, חשבון דיפרנציאלי'),
+  ('אנגלית',           'ספרות, דקדוק, כתיבה'),
+  ('ספרות עברית', 'טקסטים עבריים קלאסיים ומודרניים'),
+  ('היסטוריה',           'היסטוריה כללית ושל ישראל'),
+  ('ביולוגיה',           'ביולוגיה של התא, גנטיקה, אקולוגיה'),
+  ('כימיה',         'כימיה אורגנית ואי-אורגנית'),
+  ('פיזיקה',           'מכניקה, חשמל, אופטיקה'),
+  ('גאוגרפיה',         'גאוגרפיה פיזית ואנושית'),
+  ('מדעי המחשב',  'תכנות, אלגוריתמים, מבני נתונים'),
+  ('אמנות',               'רישום, ציור, תולדות האמנות'),
+  ('חינוך גופני','ספורט, כושר, עבודת צוות'),
+  ('אזרחות',   'דמוקרטיה, משפט, חברה');
 
 -- ── Classes ───────────────────────────────────────────────────
 INSERT INTO classes (name, student_count, grade_level_id, academic_year) VALUES
@@ -222,63 +222,63 @@ WHERE u.email='tal.becker@gmail.com' AND c.name IN ('12A','12B','12C');
 -- ── Teacher → Subjects ────────────────────────────────────────
 INSERT INTO teacher_subjects (teacher_id, subject_id)
 SELECT u.id, s.id FROM users u CROSS JOIN subjects s
-WHERE u.email='avi.cohen@gmail.com'      AND s.name IN ('Mathematics','Physics');
+WHERE u.email='avi.cohen@gmail.com'      AND s.name IN ('מתמטיקה','פיזיקה');
 
 INSERT INTO teacher_subjects (teacher_id, subject_id)
 SELECT u.id, s.id FROM users u CROSS JOIN subjects s
-WHERE u.email='maya.levi@gmail.com'      AND s.name IN ('English','Hebrew Literature');
+WHERE u.email='maya.levi@gmail.com'      AND s.name IN ('אנגלית','ספרות עברית');
 
 INSERT INTO teacher_subjects (teacher_id, subject_id)
 SELECT u.id, s.id FROM users u CROSS JOIN subjects s
-WHERE u.email='david.mizrahi@gmail.com'  AND s.name IN ('History','Geography');
+WHERE u.email='david.mizrahi@gmail.com'  AND s.name IN ('היסטוריה','גאוגרפיה');
 
 INSERT INTO teacher_subjects (teacher_id, subject_id)
 SELECT u.id, s.id FROM users u CROSS JOIN subjects s
-WHERE u.email='sarah.peretz@gmail.com'   AND s.name IN ('Biology','Chemistry');
+WHERE u.email='sarah.peretz@gmail.com'   AND s.name IN ('ביולוגיה','כימיה');
 
 INSERT INTO teacher_subjects (teacher_id, subject_id)
 SELECT u.id, s.id FROM users u CROSS JOIN subjects s
-WHERE u.email='roi.katz@gmail.com'       AND s.name IN ('Computer Science','Civic Education');
+WHERE u.email='roi.katz@gmail.com'       AND s.name IN ('מדעי המחשב','אזרחות');
 
 INSERT INTO teacher_subjects (teacher_id, subject_id)
 SELECT u.id, s.id FROM users u CROSS JOIN subjects s
-WHERE u.email='tamar.friedman@gmail.com' AND s.name IN ('Art','Physical Education');
+WHERE u.email='tamar.friedman@gmail.com' AND s.name IN ('אמנות','חינוך גופני');
 
 INSERT INTO teacher_subjects (teacher_id, subject_id)
 SELECT u.id, s.id FROM users u CROSS JOIN subjects s
-WHERE u.email='yoni.shapiro@gmail.com'   AND s.name IN ('Mathematics','Physics');
+WHERE u.email='yoni.shapiro@gmail.com'   AND s.name IN ('מתמטיקה','פיזיקה');
 
 INSERT INTO teacher_subjects (teacher_id, subject_id)
 SELECT u.id, s.id FROM users u CROSS JOIN subjects s
-WHERE u.email='noa.rosenberg@gmail.com'  AND s.name IN ('Biology','Chemistry');
+WHERE u.email='noa.rosenberg@gmail.com'  AND s.name IN ('ביולוגיה','כימיה');
 
 INSERT INTO teacher_subjects (teacher_id, subject_id)
 SELECT u.id, s.id FROM users u CROSS JOIN subjects s
-WHERE u.email='eitan.klein@gmail.com'    AND s.name IN ('English','Hebrew Literature');
+WHERE u.email='eitan.klein@gmail.com'    AND s.name IN ('אנגלית','ספרות עברית');
 
 INSERT INTO teacher_subjects (teacher_id, subject_id)
 SELECT u.id, s.id FROM users u CROSS JOIN subjects s
-WHERE u.email='liron.goldstein@gmail.com' AND s.name IN ('History','Geography');
+WHERE u.email='liron.goldstein@gmail.com' AND s.name IN ('היסטוריה','גאוגרפיה');
 
 INSERT INTO teacher_subjects (teacher_id, subject_id)
 SELECT u.id, s.id FROM users u CROSS JOIN subjects s
-WHERE u.email='gal.stern@gmail.com'      AND s.name IN ('Computer Science','Mathematics');
+WHERE u.email='gal.stern@gmail.com'      AND s.name IN ('מדעי המחשב','מתמטיקה');
 
 INSERT INTO teacher_subjects (teacher_id, subject_id)
 SELECT u.id, s.id FROM users u CROSS JOIN subjects s
-WHERE u.email='dana.schwartz@gmail.com'  AND s.name IN ('Art','Physical Education');
+WHERE u.email='dana.schwartz@gmail.com'  AND s.name IN ('אמנות','חינוך גופני');
 
 INSERT INTO teacher_subjects (teacher_id, subject_id)
 SELECT u.id, s.id FROM users u CROSS JOIN subjects s
-WHERE u.email='ron.weiss@gmail.com'      AND s.name IN ('Physical Education','Civic Education');
+WHERE u.email='ron.weiss@gmail.com'      AND s.name IN ('חינוך גופני','אזרחות');
 
 INSERT INTO teacher_subjects (teacher_id, subject_id)
 SELECT u.id, s.id FROM users u CROSS JOIN subjects s
-WHERE u.email='hila.horowitz@gmail.com'  AND s.name IN ('Mathematics');
+WHERE u.email='hila.horowitz@gmail.com'  AND s.name IN ('מתמטיקה');
 
 INSERT INTO teacher_subjects (teacher_id, subject_id)
 SELECT u.id, s.id FROM users u CROSS JOIN subjects s
-WHERE u.email='tal.becker@gmail.com'     AND s.name IN ('Hebrew Literature','Physics');
+WHERE u.email='tal.becker@gmail.com'     AND s.name IN ('ספרות עברית','פיזיקה');
 
 -- ── Homeroom assignments ──────────────────────────────────────
 INSERT INTO teacher_homeroom_classes (teacher_id, class_id) VALUES
@@ -544,13 +544,13 @@ SET @ps_pending   = (SELECT id FROM print_statuses WHERE code='pending');
 SET @ps_inprog    = (SELECT id FROM print_statuses WHERE code='in_progress');
 SET @ps_printed   = (SELECT id FROM print_statuses WHERE code='printed');
 SET @ps_complete  = (SELECT id FROM print_statuses WHERE code='completed');
-SET @s_math       = (SELECT id FROM subjects WHERE name='Mathematics');
-SET @s_eng        = (SELECT id FROM subjects WHERE name='English');
-SET @s_hist       = (SELECT id FROM subjects WHERE name='History');
-SET @s_bio        = (SELECT id FROM subjects WHERE name='Biology');
-SET @s_cs         = (SELECT id FROM subjects WHERE name='Computer Science');
-SET @s_phys       = (SELECT id FROM subjects WHERE name='Physics');
-SET @s_chem       = (SELECT id FROM subjects WHERE name='Chemistry');
+SET @s_math       = (SELECT id FROM subjects WHERE name='מתמטיקה');
+SET @s_eng        = (SELECT id FROM subjects WHERE name='אנגלית');
+SET @s_hist       = (SELECT id FROM subjects WHERE name='היסטוריה');
+SET @s_bio        = (SELECT id FROM subjects WHERE name='ביולוגיה');
+SET @s_cs         = (SELECT id FROM subjects WHERE name='מדעי המחשב');
+SET @s_phys       = (SELECT id FROM subjects WHERE name='פיזיקה');
+SET @s_chem       = (SELECT id FROM subjects WHERE name='כימיה');
 SET @t_avi        = (SELECT id FROM users WHERE email='avi.cohen@gmail.com');
 SET @t_maya       = (SELECT id FROM users WHERE email='maya.levi@gmail.com');
 SET @t_david      = (SELECT id FROM users WHERE email='david.mizrahi@gmail.com');

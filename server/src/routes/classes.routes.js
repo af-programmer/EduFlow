@@ -5,11 +5,12 @@ const classesController = require('../controllers/classes.controller');
 const authMiddleware = require('../middleware/auth.middleware');
 const { requireRoles } = require('../middleware/roles.middleware');
 const { audit } = require('../middleware/audit.middleware');
+const t = require('../locales/he');
 
 const rolloverLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 5,
-  message: { success: false, message: 'Too many rollover attempts. Please try again later.' },
+  message: { success: false, message: t.errors.tooManyRollovers },
 });
 
 router.use(authMiddleware);

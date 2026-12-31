@@ -6,6 +6,7 @@ const teacherAssignmentsDAL = require('../dal/teacherAssignments.dal');
 const usersDAL = require('../dal/users.dal');
 const AppError = require('../utils/AppError');
 const { sendOtpEmail } = require('../config/mailer');
+const t = require('../locales/he');
 
 async function getAllClasses() {
   return classesDAL.findAll();
@@ -13,7 +14,7 @@ async function getAllClasses() {
 
 async function getClassWithStudents(id) {
   const cls = await classesDAL.findById(id);
-  if (!cls) throw new AppError('Class not found.', 404);
+  if (!cls) throw new AppError(t.errors.classNotFound, 404);
   const students = await classesDAL.getStudentsByClass(cls.id);
   return { ...cls, students };
 }
@@ -31,7 +32,7 @@ async function getStudentsByClass(classId) {
 
 async function getStudentById(studentId) {
   const student = await classesDAL.findStudentById(studentId);
-  if (!student) throw new AppError('Student not found.', 404);
+  if (!student) throw new AppError(t.errors.studentNotFound, 404);
   return student;
 }
 
@@ -42,14 +43,14 @@ async function createStudent(data) {
 
 async function updateStudent(studentId, data) {
   const student = await classesDAL.findStudentById(studentId);
-  if (!student) throw new AppError('Student not found.', 404);
+  if (!student) throw new AppError(t.errors.studentNotFound, 404);
   await classesDAL.updateStudent(studentId, data);
   return classesDAL.findStudentById(studentId);
 }
 
 async function deleteStudent(studentId) {
   const student = await classesDAL.findStudentById(studentId);
-  if (!student) throw new AppError('Student not found.', 404);
+  if (!student) throw new AppError(t.errors.studentNotFound, 404);
   await classesDAL.deleteStudent(studentId);
 }
 
@@ -59,7 +60,7 @@ async function getRolloverPreview() {
 
 async function generateOtp(userId) {
   const user = await usersDAL.findById(userId);
-  if (!user) throw new AppError('User not found.', 404);
+  if (!user) throw new AppError(t.errors.userNotFound, 404);
   const otp = String(crypto.randomInt(100000, 1000000));
   const otpHash = crypto.createHash('sha256').update(otp).digest('hex');
   const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
@@ -71,16 +72,16 @@ async function executeRollover(userId, otp, password, newYearClasses) {
   // Verify OTP
   const otpHash = crypto.createHash('sha256').update(String(otp)).digest('hex');
   const otpValid = await classesDAL.validateAndConsumeOtp(userId, otpHash);
-  if (!otpValid) throw new AppError('Invalid or expired OTP.', 403);
+  if (!otpValid) throw new AppError(t.errors.otpInvalid, 403);
 
   // Verify admin password
   const hash = await usersDAL.findPasswordHash(userId);
-  if (!hash) throw new AppError('User not found.', 404);
+  if (!hash) throw new AppError(t.errors.userNotFound, 404);
   const passwordMatch = await bcrypt.compare(String(password), hash);
-  if (!passwordMatch) throw new AppError('Incorrect password.', 403);
+  if (!passwordMatch) throw new AppError(t.errors.wrongPassword, 403);
 
   const levels = await classesDAL.getGradeLevelsOrdered();
-  if (levels.length < 2) throw new AppError('Not enough grade levels configured.', 400);
+  if (levels.length < 2) throw new AppError(t.errors.notEnoughLevels, 400);
 
   const currentYear = new Date().getFullYear();
   const currentAcademicYear = `${currentYear - 1}-${currentYear}`;
@@ -107,7 +108,7 @@ async function executeRollover(userId, otp, password, newYearClasses) {
     // 5. Create new empty classes for the first grade level
     const firstLevel = levels[0];
     const count = Number((newYearClasses && newYearClasses[firstLevel.id]) || 0);
-    if (!Number.isInteger(count) || count < 0 || count > 26) throw new AppError('Invalid class count.', 400);
+    if (!Number.isInteger(count) || count < 0 || count > 26) throw new AppError(t.errors.invalidClassCount, 400);
     if (count > 0) {
       await classesDAL.createNewYearClasses(firstLevel.id, count, newAcademicYear, conn);
     }

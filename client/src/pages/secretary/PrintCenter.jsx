@@ -5,6 +5,7 @@ import { printRequestsApi } from '../../api/printRequestsApi';
 import PrintQueue from '../../components/print/PrintQueue';
 import PrintCenterFilters from '../../components/print/PrintCenterFilters';
 import toast from 'react-hot-toast';
+import t from '../../locales/he';
 
 export default function PrintCenter() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -50,12 +51,12 @@ export default function PrintCenter() {
   const urgentCount = data.filter((r) => r.priority === 'urgent' && r.status === 'pending').length;
 
   async function handleDelete(id) {
-    if (!confirm('Delete this print request?')) return;
+    if (!confirm(t.print.deleteConfirm)) return;
     try {
       await printRequestsApi.delete(id);
-      toast.success('Deleted.');
+      toast.success(t.common.deleted);
       refetch();
-    } catch { toast.error('Failed to delete.'); }
+    } catch { toast.error(t.common.deleteFailed); }
   }
 
   return (
@@ -65,9 +66,9 @@ export default function PrintCenter() {
           <span className="text-2xl">🚨</span>
           <div>
             <p className="font-semibold text-red-800">
-              {urgentCount} urgent request{urgentCount > 1 ? 's' : ''} need attention!
+              {t.print.urgentAlert(urgentCount)}
             </p>
-            <p className="text-sm text-red-600">Please process these immediately.</p>
+            <p className="text-sm text-red-600">{t.print.handleNow}</p>
           </div>
         </div>
       )}

@@ -2,6 +2,7 @@ const messagesDAL = require('../dal/messages.dal');
 const usersDAL = require('../dal/users.dal');
 const notificationsDAL = require('../dal/notifications.dal');
 const AppError = require('../utils/AppError');
+const t = require('../locales/he');
 
 function emitNotification(app, rooms, payload) {
   const notifNS = app?.locals?.notifNS;
@@ -13,7 +14,7 @@ function buildNotificationPayload(messageId, subject, body) {
   return {
     id: Date.now(),
     type: 'message',
-    title: subject || 'New Message',
+    title: subject || t.notifications.newMessage,
     content: body.substring(0, 100),
     data: { entity_id: messageId, entity_type: 'message' },
     is_read: false,
@@ -27,7 +28,7 @@ async function getInbox(userId, role) {
 
 async function sendMessage(senderId, { recipient_ids, recipient_role, subject, body }, app, file) {
   // Support sending to explicit recipient IDs or to a recipient role (e.g. 'all_teachers')
-  if ((!recipient_ids || !recipient_ids.length) && !recipient_role) throw new AppError('At least one recipient is required.', 400);
+  if ((!recipient_ids || !recipient_ids.length) && !recipient_role) throw new AppError(t.errors.recipientRequired, 400);
 
   const messageIds = [];
 
@@ -86,7 +87,7 @@ async function sendMessage(senderId, { recipient_ids, recipient_role, subject, b
     messageIds.push(messageId);
   }
 
-  if (!messageIds.length) throw new AppError('No valid recipients found.', 400);
+  if (!messageIds.length) throw new AppError(t.errors.noValidRecipients, 400);
   return messageIds;
 }
 

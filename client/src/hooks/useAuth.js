@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { authApi } from '../api/authApi';
 import useAuthStore from '../store/authStore';
 import toast from 'react-hot-toast';
+import t from '../locales/he';
 
 export function useAuthActions() {
   const [loading, setLoading] = useState(false);
@@ -14,18 +15,18 @@ export function useAuthActions() {
     try {
       const { data } = await authApi.login({ email, password });
       setAuth(data.user, data.token);
-      toast.success(`Welcome back, ${data.user.name}!`);
+      toast.success(t.auth.welcome(data.user.name));
       const roleRoutes = { admin: '/admin', secretary: '/secretary', teacher: '/teacher' };
       navigate(roleRoutes[data.user.role] || '/');
       return null;
     } catch (err) {
-      const status = err.response?.status;
-      const msg = err.response?.data?.message;
+      const status = err.status;
+      const msg = err.data?.message;
       let errorMsg;
-      if (status === 401) errorMsg = 'Incorrect email or password.';
-      else if (status === 403) errorMsg = msg || 'Account suspended or inactive. Contact an administrator.';
-      else if (status === 429) errorMsg = 'Too many login attempts. Please wait a moment and try again.';
-      else errorMsg = msg || 'Login failed. Please try again.';
+      if (status === 401) errorMsg = t.auth.wrongCredentials;
+      else if (status === 403) errorMsg = msg || t.auth.accountBlocked;
+      else if (status === 429) errorMsg = t.auth.tooManyAttempts;
+      else errorMsg = msg || t.auth.loginFailed;
       toast.error(errorMsg);
       return errorMsg;
     } finally {
@@ -37,7 +38,7 @@ export function useAuthActions() {
     try { await authApi.logout(); } catch {}
     storeLogout();
     navigate('/login');
-    toast.success('Logged out successfully.');
+    toast.success(t.auth.loggedOut);
   };
 
   return { login, logout, loading };

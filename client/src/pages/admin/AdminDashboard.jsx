@@ -7,6 +7,7 @@ import DailyQuote from '../../components/common/DailyQuote';
 import StatCard from '../../components/common/StatCard';
 import AdminAnalyticsDashboard from '../../components/analytics/AdminAnalyticsDashboard';
 import YearRolloverModal from '../../components/common/YearRolloverModal';
+import t from '../../locales/he';
 
 export default function AdminDashboard() {
   const { unreadCount } = useNotificationStore();
@@ -51,33 +52,33 @@ export default function AdminDashboard() {
 
       {/* Banner */}
       <div className="card p-6 bg-gradient-to-r from-indigo-600 to-indigo-900 text-white">
-        <h2 className="text-2xl font-bold">Admin Dashboard ⚙️</h2>
-        <p className="mt-1 text-white/80">Full system control and management.</p>
+        <h2 className="text-2xl font-bold">{t.admin.dashboardTitle}</h2>
+        <p className="mt-1 text-white/80">{t.admin.dashboardSubtitle}</p>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
-        <StatCard label="Total Users" value={stats.totalUsers} icon="👥" color="bg-blue-100" to="/admin/users" />
-        <StatCard label="Teachers" value={stats.teachers} icon="👩🏫" color="bg-teal-100" to="/admin/users?role=all_teachers" />
-        <StatCard label="Secretaries" value={stats.secretaries} icon="💼" color="bg-pink-100" to="/admin/users?role=secretary" />
+        <StatCard label={t.admin.totalUsers} value={stats.totalUsers} icon="👥" color="bg-blue-100" to="/admin/users" />
+        <StatCard label={t.nav.teachers} value={stats.teachers} icon="👩‍🏫" color="bg-teal-100" to="/admin/users?role=all_teachers" />
+        <StatCard label={t.users.secretaries} value={stats.secretaries} icon="💼" color="bg-pink-100" to="/admin/users?role=secretary" />
       </div>
 
       {/* Quick Actions */}
       <div className="grid sm:grid-cols-3 gap-4">
         <Link to="/admin/users" className="card p-5 hover:shadow-md transition-shadow text-center">
           <div className="text-3xl mb-2">👤</div>
-          <p className="font-semibold text-gray-900">Manage Users</p>
-          <p className="text-sm text-gray-500 mt-1">Create, edit, block users</p>
+          <p className="font-semibold text-gray-900">{t.admin.manageUsers}</p>
+          <p className="text-sm text-gray-500 mt-1">{t.admin.manageUsersHint}</p>
         </Link>
         <Link to="/admin/classes" className="card p-5 hover:shadow-md transition-shadow text-center">
           <div className="text-3xl mb-2">🏫</div>
-          <p className="font-semibold text-gray-900">Manage Classes</p>
-          <p className="text-sm text-gray-500 mt-1">View and manage classes</p>
+          <p className="font-semibold text-gray-900">{t.admin.manageClasses}</p>
+          <p className="text-sm text-gray-500 mt-1">{t.admin.manageClassesHint}</p>
         </Link>
         <Link to="/admin/announcements" className="card p-5 hover:shadow-md transition-shadow text-center">
           <div className="text-3xl mb-2">📢</div>
-          <p className="font-semibold text-gray-900">Announcements</p>
-          <p className="text-sm text-gray-500 mt-1">Send system-wide messages</p>
+          <p className="font-semibold text-gray-900">{t.nav.announcements}</p>
+          <p className="text-sm text-gray-500 mt-1">{t.admin.announcementsHint}</p>
         </Link>
       </div>
 
@@ -87,11 +88,11 @@ export default function AdminDashboard() {
       <div className="card p-5 border border-red-100 bg-red-50">
         <div className="flex items-center justify-between">
           <div>
-            <p className="font-semibold text-gray-900">Year Rollover</p>
-            <p className="text-sm text-gray-500 mt-0.5">Promote all students to the next grade level</p>
+            <p className="font-semibold text-gray-900">{t.rollover.title}</p>
+            <p className="text-sm text-gray-500 mt-0.5">{t.rollover.hint}</p>
           </div>
           <button onClick={() => setRolloverOpen(true)} className="btn-danger">
-            🎓 Start Rollover
+            🎓 {t.rollover.start}
           </button>
         </div>
       </div>

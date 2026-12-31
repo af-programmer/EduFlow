@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { classesStudentsApi } from '../../api/usersApi';
 import { rolloverApi } from '../../api/rolloverApi';
 import Spinner from './Spinner';
+import t from '../../locales/he';
 
 export default function StudentGradesModal({ student, onClose }) {
   const [grades, setGrades] = useState([]);
@@ -48,7 +49,7 @@ export default function StudentGradesModal({ student, onClose }) {
             <tr>
               {[showYear && 'שנה', 'תאריך', 'סוג', 'ציון', 'מקסימום', 'מורה', 'הערות']
                 .filter(Boolean)
-                .map(h => <th key={h} className="text-right px-3 py-2 text-gray-500 font-medium">{h}</th>)}
+                .map(h => <th key={h} className="text-start px-3 py-2 text-gray-500 font-medium">{h}</th>)}
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-50">
@@ -56,7 +57,7 @@ export default function StudentGradesModal({ student, onClose }) {
               <tr key={g.id ?? i} className="hover:bg-gray-50">
                 {showYear && <td className="px-3 py-2 text-gray-400">{g.academic_year}</td>}
                 <td className="px-3 py-2 text-gray-600">{g.date?.slice(0, 10)}</td>
-                <td className="px-3 py-2 text-gray-600 capitalize">{g.exam_type}</td>
+                <td className="px-3 py-2 text-gray-600 capitalize">{t.examTypes[g.exam_type] || g.exam_type}</td>
                 <td className="px-3 py-2 font-semibold text-gray-900">{g.grade}</td>
                 <td className="px-3 py-2 text-gray-400">{g.max_grade}</td>
                 <td className="px-3 py-2 text-gray-600">{g.teacher_name}</td>
@@ -96,7 +97,7 @@ export default function StudentGradesModal({ student, onClose }) {
             >
               {label}
               {key === 'archived' && archived.length > 0 && (
-                <span className="ml-1.5 text-xs bg-gray-100 text-gray-500 rounded-full px-1.5 py-0.5">
+                <span className="ms-1.5 text-xs bg-gray-100 text-gray-500 rounded-full px-1.5 py-0.5">
                   {archived.length}
                 </span>
               )}

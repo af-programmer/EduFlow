@@ -63,6 +63,7 @@ app.use('/api/files',          filesRoutes);
 // index.html so React Router can handle client-side routing.
 const clientDistPath = path.join(__dirname, '../../client-dist');
 const fs = require('fs');
+const t = require('./locales/he');
 if (fs.existsSync(clientDistPath)) {
   app.use(express.static(clientDistPath));
   app.get(/^(?!\/api|\/uploads|\/socket\.io).*/, (req, res) => {
@@ -71,7 +72,7 @@ if (fs.existsSync(clientDistPath)) {
 }
 
 app.use((req, res) => {
-  res.status(404).json({ success: false, message: `Route ${req.method} ${req.path} not found.` });
+  res.status(404).json({ success: false, message: t.errors.routeNotFound(req.method, req.path) });
 });
 
 app.use(errorHandler);

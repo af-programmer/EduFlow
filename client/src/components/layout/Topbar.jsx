@@ -20,7 +20,7 @@ export default function Topbar({ onMenuClick, title }) {
 
       <div className="flex items-center gap-2">
         {user?.role !== 'admin' && <NotificationBell />}
-        <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-gray-200">
+        <div className="hidden sm:flex items-center gap-2 ps-2 border-s border-gray-200">
           <Avatar user={user} className="h-8 w-8 rounded-full" fallbackClassName="bg-primary-100 text-primary-700 text-sm" />
           <span className="text-sm font-medium text-gray-700 max-w-[120px] truncate">
             {user?.name}

@@ -3,7 +3,7 @@ const Joi = require('joi');
 const createUserSchema = Joi.object({
   name:                Joi.string().min(2).max(100).required(),
   email:               Joi.string().email().required(),
-  password:            Joi.string().min(8).required().messages({ 'string.min': 'Password must be at least 8 characters.' }),
+  password:            Joi.string().min(8).required(),
   role:                Joi.string().valid('admin', 'secretary', 'teacher', 'Educator').required(),
   phone:               Joi.string().max(20).optional().allow('', null),
   phone2:              Joi.string().max(20).optional().allow('', null),

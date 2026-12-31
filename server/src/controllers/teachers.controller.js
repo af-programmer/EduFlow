@@ -1,6 +1,7 @@
 const usersService = require('../services/users.service');
 const teachersService = require('../services/teachers.service');
 const asyncWrapper = require('../utils/asyncWrapper');
+const t = require('../locales/he');
 
 const getAll = asyncWrapper(async (req, res) => {
   const result = await usersService.getAllUsers({ role: 'all_teachers', ...req.query });
@@ -14,7 +15,7 @@ const getSecretaries = asyncWrapper(async (req, res) => {
 
 const getMyHomeroomTeachers = asyncWrapper(async (req, res) => {
   if (req.user.role !== 'Educator')
-    return res.status(403).json({ success: false, message: 'Not a Educator.' });
+    return res.status(403).json({ success: false, message: t.errors.notEducator });
   const teachers = await teachersService.getHomeroomTeachersForEducator(req.user.id);
   res.json({ success: true, data: teachers });
 });

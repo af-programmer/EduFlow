@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import apiFetch from '../../api/apiFetch';
 import ClassesStudents from '../../components/common/ClassesStudents';
 import Spinner from '../../components/common/Spinner';
+import t from '../../locales/he';
 
 export default function MyClasses() {
   const [classIds, setClassIds] = useState(null);
@@ -13,7 +14,7 @@ export default function MyClasses() {
   }, []);
 
   if (classIds === null) return <Spinner className="py-20" />;
-  if (!classIds.length) return <p className="text-gray-400 text-sm py-10 text-center">No homeroom class assigned.</p>;
+  if (!classIds.length) return <p className="text-gray-400 text-sm py-10 text-center">{t.classes.noHomeroom}</p>;
 
   return <ClassesStudents filterClassIds={classIds} readOnly />;
 }

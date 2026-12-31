@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import ClassesStudents from '../../components/common/ClassesStudents';
 import GraduatesView from '../../components/common/GraduatesView';
+import t from '../../locales/he';
 
 const TABS = [
   { key: 'classes', label: '🏫 כיתות' },

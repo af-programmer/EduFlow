@@ -1,6 +1,7 @@
 import PrintCard from './PrintCard';
 import Pagination from '../common/Pagination';
 import Spinner from '../common/Spinner';
+import t from '../../locales/he';
 
 export default function PrintQueue({ requests, pagination, loading, onPageChange, onStatusChange, onRefresh, onDelete }) {
   if (loading) return <Spinner className="py-12" />;
@@ -25,8 +26,8 @@ export default function PrintQueue({ requests, pagination, loading, onPageChange
       {active.length === 0 && (
         <div className="text-center py-16 text-gray-400">
           <div className="text-5xl mb-3">🖨️</div>
-          <p className="font-medium text-gray-500">No active print requests</p>
-          <p className="text-sm mt-1">Completed requests are moved to Print History.</p>
+          <p className="font-medium text-gray-500">{t.print.noneActive}</p>
+          <p className="text-sm mt-1">{t.print.completedHint}</p>
         </div>
       )}
 

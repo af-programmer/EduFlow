@@ -1,5 +1,6 @@
 const authService = require('../services/auth.service');
 const asyncWrapper = require('../utils/asyncWrapper');
+const t = require('../locales/he');
 
 const login = asyncWrapper(async (req, res) => {
   const { email, password } = req.body;
@@ -9,13 +10,13 @@ const login = asyncWrapper(async (req, res) => {
 });
 
 const logout = asyncWrapper(async (req, res) => {
-  res.json({ success: true, message: 'Logged out successfully.' });
+  res.json({ success: true, message: t.success.loggedOut });
 });
 
 const resetPassword = asyncWrapper(async (req, res) => {
   const { userId, newPassword } = req.body;
   await authService.resetPassword(userId, newPassword);
-  res.json({ success: true, message: 'Password reset successfully.' });
+  res.json({ success: true, message: t.success.passwordReset });
 });
 
 const me = asyncWrapper(async (req, res) => {
@@ -25,7 +26,7 @@ const me = asyncWrapper(async (req, res) => {
 const changePassword = asyncWrapper(async (req, res) => {
   const { currentPassword, newPassword } = req.body;
   await authService.changePassword(req.user.id, currentPassword, newPassword);
-  res.json({ success: true, message: 'Password changed successfully.' });
+  res.json({ success: true, message: t.success.passwordChanged });
 });
 
 const verifyPassword = asyncWrapper(async (req, res) => {

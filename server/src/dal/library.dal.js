@@ -3,7 +3,7 @@ const { buildUpdateClause } = require('../utils/buildUpdateClause');
 
 async function findByTeacher(teacherId) {
   const [rows] = await pool.query(
-    `SELECT tl.*, COALESCE(s.name, 'Others') AS subject_name
+    `SELECT tl.*, COALESCE(s.name, 'אחר') AS subject_name
      FROM teacher_library tl
      LEFT JOIN subjects s ON s.id = tl.subject_id
      WHERE tl.teacher_id = ?
@@ -15,7 +15,7 @@ async function findByTeacher(teacherId) {
 
 async function findById(id) {
   const [rows] = await pool.query(
-    `SELECT tl.*, COALESCE(s.name, 'Others') AS subject_name
+    `SELECT tl.*, COALESCE(s.name, 'אחר') AS subject_name
      FROM teacher_library tl
      LEFT JOIN subjects s ON s.id = tl.subject_id
      WHERE tl.id = ? LIMIT 1`,

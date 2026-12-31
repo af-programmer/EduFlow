@@ -1,5 +1,6 @@
 const libraryService = require('../services/library.service');
 const asyncWrapper = require('../utils/asyncWrapper');
+const t = require('../locales/he');
 
 const getLibrary = asyncWrapper(async (req, res) => {
   const result = await libraryService.getLibrary(req.user.id);
@@ -18,7 +19,7 @@ const updateFile = asyncWrapper(async (req, res) => {
 
 const deleteFile = asyncWrapper(async (req, res) => {
   await libraryService.deleteFile(req.user.id, req.params.id);
-  res.json({ success: true, message: 'File deleted.' });
+  res.json({ success: true, message: t.success.fileDeleted });
 });
 
 const downloadFile = asyncWrapper(async (req, res) => {

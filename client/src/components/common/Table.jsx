@@ -1,7 +1,8 @@
 import clsx from 'clsx';
 import Spinner from './Spinner';
+import t from '../../locales/he';
 
-export default function Table({ columns, data, loading, emptyMessage = 'No data found.' }) {
+export default function Table({ columns, data, loading, emptyMessage = t.common.noData }) {
   if (loading) {
     return (
       <div className="py-12">
@@ -18,7 +19,7 @@ export default function Table({ columns, data, loading, emptyMessage = 'No data 
             {columns.map((col) => (
               <th
                 key={col.key || col.header}
-                className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider"
+                className="px-4 py-3 text-start text-xs font-semibold text-gray-500 uppercase tracking-wider"
                 style={col.width ? { width: col.width } : {}}
               >
                 {col.header}
