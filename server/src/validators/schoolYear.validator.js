@@ -18,6 +18,11 @@ const studentSchema = Joi.object({
   note:            Joi.string().trim().max(255).allow('', null),
 });
 
+const assignmentSchema = Joi.object({
+  kind:     Joi.string().valid('class', 'homeroom').required(),
+  assigned: Joi.boolean().required(),
+});
+
 const approval = { password: Joi.string().required(), otp: Joi.string().pattern(/^\d{6}$/).required() };
 const executeSchema = Joi.object({ ...approval, fingerprint: Joi.string().required() });
 const undoSchema = Joi.object(approval);
@@ -25,5 +30,5 @@ const undoSchema = Joi.object(approval);
 const cohortSchema = Joi.object({ name: cohortName.required() });
 
 module.exports = {
-  settingsSchema, addClassSchema, renameClassSchema, studentSchema, executeSchema, undoSchema, cohortSchema,
+  settingsSchema, addClassSchema, renameClassSchema, studentSchema, assignmentSchema, executeSchema, undoSchema, cohortSchema,
 };

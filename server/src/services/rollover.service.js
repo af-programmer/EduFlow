@@ -1,6 +1,7 @@
 const { pool } = require('../config/db');
 const plansDAL = require('../dal/rolloverPlans.dal');
 const executionDAL = require('../dal/rolloverExecution.dal');
+const assignmentsDAL = require('../dal/rolloverAssignments.dal');
 const schoolYearsDAL = require('../dal/schoolYears.dal');
 const notificationsDAL = require('../dal/notifications.dal');
 const { buildPlan } = require('./rolloverPlan.builder');
@@ -34,13 +35,38 @@ async function loadPlan(plan, conn = pool, { lock = false } = {}) {
   let planClasses = await plansDAL.getClasses(plan.id, conn);
   if (await addMissingClasses(plan.id, levels, classes, planClasses, conn)) planClasses = await plansDAL.getClasses(plan.id, conn);
   const exceptions = await plansDAL.getStudents(plan.id, conn);
+  const teachers = await assignmentsDAL.getAvailableTeachers(conn, { lock });
+  const currentAssignments = await assignmentsDAL.getCurrent(conn);
+  const assignmentChanges = await assignmentsDAL.getChanges(plan.id, conn);
 
   const graduationYear = plan.from_start_year + 1;
   const sameName = plan.cohort_name && await schoolYearsDAL.findCohortByName(plan.cohort_name, conn);
   const cohortTaken = Boolean(sameName && sameName.graduation_year !== graduationYear);
 
-  const data = { plan, levels, students, classes, planClasses, exceptions, cohortTaken };
+  const data = {
+    plan, levels, students, classes, planClasses, exceptions, cohortTaken, teachers, currentAssignments, assignmentChanges,
+  };
   return { ...data, ...buildPlan(data) };
+}
+
+function presentAssignments({ levels, classes, teachers, groups, assignments, unplaced }) {
+  const levelLabel = new Map(levels.map((l) => [l.id, l.label]));
+  const teacherName = new Map(teachers.map((x) => [x.id, x.name]));
+  const className = new Map(classes.map((c) => [c.id, c.name]));
+  const list = ({ teacherIds, suggested }) => teacherIds.map((id) => ({ id, name: teacherName.get(id), suggested: suggested.has(id) }));
+  return {
+    teachers: teachers.map(({ id, name }) => ({ id, name })),
+    assignments: groups.filter((g) => g.name).map((g) => ({
+      class_id: g.planClassIds[0],
+      name: g.name,
+      level: levelLabel.get(g.gradeLevelId),
+      class: list(assignments.get(g).class),
+      homeroom: list(assignments.get(g).homeroom),
+    })),
+    unplaced: unplaced.map((a) => ({
+      teacher_id: a.teacher_id, name: teacherName.get(a.teacher_id), kind: a.kind, class_name: className.get(a.class_id),
+    })),
+  };
 }
 
 function present(loaded) {
@@ -77,6 +103,7 @@ function present(loaded) {
       target_name: p.target?.name ?? null,
       note: p.exception.note,
     })),
+    ...presentAssignments(loaded),
     summary: loaded.summary,
     problems: loaded.problems,
     fingerprint: loaded.fingerprint,
@@ -161,6 +188,20 @@ const setStudent = (user, studentId, exception) => editPlan(user, async (plan) =
 
 const clearStudent = (user, studentId) => editPlan(user, (plan) => plansDAL.removeStudent(plan.id, studentId));
 
+// Only a difference from the proposal is stored, so the rest keeps following the current year.
+const setAssignment = (user, classId, teacherId, { kind, assigned }) => editPlan(user, async (plan) => {
+  const { groupOf, assignments, teachers } = await loadPlan(plan);
+  const group = groupOf.get(classId);
+  if (!group?.name) throw new AppError(t.errors.classNotFound, 404);
+  if (!teachers.some((x) => x.id === teacherId)) throw new AppError(t.rollover.teacherUnavailable, 404);
+  const suggested = assignments.get(group)[kind].suggested.has(teacherId);
+  await inTransaction(async (conn) => {
+    await assignmentsDAL.clearChange(group.planClassIds, teacherId, kind, conn);
+    if (assigned === suggested) return;
+    await assignmentsDAL.saveChange({ planClassId: group.planClassIds[0], teacherId, kind, action: assigned ? 'add' : 'remove' }, conn);
+  });
+});
+
 async function cancelPlan() {
   const plan = await requireOpenPlan();
   await plansDAL.setStatus(plan.id, 'cancelled');
@@ -188,5 +229,5 @@ async function nameCohort(graduationYear, name) {
 
 module.exports = {
   getOverview, createPlan, cancelPlan, submitPlan, updateSettings, addClass, renameClass, removeClass,
-  setStudent, clearStudent, nameCohort, loadPlan, requireOpenPlan,
+  setStudent, clearStudent, setAssignment, nameCohort, loadPlan, requireOpenPlan,
 };

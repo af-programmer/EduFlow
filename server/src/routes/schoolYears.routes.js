@@ -27,6 +27,7 @@ router.put('/rollover/settings', validate(schemas.settingsSchema), controller.up
 router.post('/rollover/classes', validate(schemas.addClassSchema), controller.addClass);
 router.put('/rollover/classes/:id', validate(schemas.renameClassSchema), controller.renameClass);
 router.delete('/rollover/classes/:id', controller.removeClass);
+router.put('/rollover/classes/:id/teachers/:teacherId', validate(schemas.assignmentSchema), controller.setAssignment);
 router.put('/rollover/students/:studentId', validate(schemas.studentSchema), controller.setStudent);
 router.delete('/rollover/students/:studentId', controller.clearStudent);
 router.post('/rollover/submit', audit('submit', 'rollover_plan'), controller.submitPlan);

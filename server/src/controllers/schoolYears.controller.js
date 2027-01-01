@@ -17,6 +17,7 @@ const renameClass    = respond((req) => rolloverService.renameClass(req.user, Nu
 const removeClass    = respond((req) => rolloverService.removeClass(req.user, Number(req.params.id)));
 const setStudent     = respond((req) => rolloverService.setStudent(req.user, Number(req.params.studentId), req.body));
 const clearStudent   = respond((req) => rolloverService.clearStudent(req.user, Number(req.params.studentId)));
+const setAssignment  = respond((req) => rolloverService.setAssignment(req.user, Number(req.params.id), Number(req.params.teacherId), req.body));
 const execute        = respond((req) => executionService.execute(req.user.id, req.body));
 const undo           = respond((req) => executionService.undo(req.user.id, req.body));
 const nameCohort     = respond((req) => rolloverService.nameCohort(Number(req.params.graduationYear), req.body.name));
@@ -34,5 +35,5 @@ const sendCode = asyncWrapper(async (req, res) => {
 
 module.exports = {
   getOverview, createPlan, cancelPlan, submitPlan, updateSettings, addClass, renameClass, removeClass,
-  setStudent, clearStudent, sendCode, execute, undo, nameCohort,
+  setStudent, clearStudent, setAssignment, sendCode, execute, undo, nameCohort,
 };

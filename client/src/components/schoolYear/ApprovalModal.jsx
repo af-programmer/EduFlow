@@ -12,20 +12,22 @@ export default function ApprovalModal({ isOpen, onClose, title, confirmLabel, on
   const [password, setPassword] = useState('');
   const [otp, setOtp] = useState('');
   const [codeSent, setCodeSent] = useState(false);
+  const [sendError, setSendError] = useState('');
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (!isOpen) { setPassword(''); setOtp(''); setCodeSent(false); }
+    if (!isOpen) { setPassword(''); setOtp(''); setCodeSent(false); setSendError(''); }
   }, [isOpen]);
 
   const sendCode = async () => {
     setBusy(true);
+    setSendError('');
     try {
       await schoolYearsApi.sendCode();
       setCodeSent(true);
       toast.success(text.codeSent);
     } catch (err) {
-      toast.error(err.message);
+      setSendError(err.message);
     } finally {
       setBusy(false);
     }
@@ -53,7 +55,9 @@ export default function ApprovalModal({ isOpen, onClose, title, confirmLabel, on
           </label>
           <Button type="button" variant="secondary" onClick={sendCode} disabled={busy}>{codeSent ? text.resendCode : text.sendCode}</Button>
         </div>
-        <p className="text-xs text-gray-500">{text.codeHint}</p>
+        {sendError
+          ? <p role="alert" className="rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-800">{sendError}</p>
+          : <p className="text-xs text-gray-500">{text.codeHint}</p>}
         <Button type="submit" variant="danger" className="w-full" disabled={busy || !password || otp.length !== 6}>{confirmLabel}</Button>
       </form>
     </Modal>
