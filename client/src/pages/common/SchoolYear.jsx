@@ -5,6 +5,7 @@ import NoPlanCard from '../../components/schoolYear/NoPlanCard';
 import SettingsCard from '../../components/schoolYear/SettingsCard';
 import ClassesCard from '../../components/schoolYear/ClassesCard';
 import ExceptionsCard from '../../components/schoolYear/ExceptionsCard';
+import AssignmentsCard from '../../components/schoolYear/AssignmentsCard';
 import SummaryCard from '../../components/schoolYear/SummaryCard';
 import t from '../../locales/he';
 
@@ -29,6 +30,7 @@ export default function SchoolYear() {
           <SettingsCard plan={plan} run={run} />
           <ClassesCard plan={plan} run={run} />
           <ExceptionsCard plan={plan} run={run} />
+          <AssignmentsCard plan={plan} run={run} busy={busy} />
           <SummaryCard plan={plan} run={run} busy={busy} isAdmin={isAdmin} />
         </>
       ) : <NoPlanCard undo={undo} run={run} busy={busy} isAdmin={isAdmin} />}

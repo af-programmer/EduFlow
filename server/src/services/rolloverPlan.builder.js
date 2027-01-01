@@ -1,6 +1,7 @@
 // Works out what a plan would do, without touching the database.
 // The preview, the checks and the execution all use this one calculation.
 const crypto = require('crypto');
+const { buildAssignments } = require('./rolloverAssignments.builder');
 const t = require('../locales/he');
 
 function outcomeOf(levelIndex, targetIndex) {
@@ -72,17 +73,19 @@ function buildPlan(data) {
   const placements = placeStudents(data);
   const { groups, groupOf } = groupTargets(planClasses, classes, students, placements);
 
+  const { assignments, unplaced } = buildAssignments({ ...data, groups });
+
   const summary = { promoted: 0, stayed: 0, moved: 0, left: 0, graduated: 0 };
   placements.forEach((p) => { summary[p.outcome] += 1; });
 
   // Identifies exactly what the manager saw, so that nothing else can be executed.
   const fingerprint = crypto.createHash('sha256').update(JSON.stringify([
     plan.id, plan.to_start_year, plan.cohort_name,
-    groups.map((g) => [g.gradeLevelId, g.name, g.studentCount]),
+    groups.map((g) => [g.gradeLevelId, g.name, g.studentCount, assignments.get(g).class.teacherIds, assignments.get(g).homeroom.teacherIds]),
     placements.map((p) => [p.student.id, p.current.id, p.outcome, p.target?.id ?? null]).sort((a, b) => a[0] - b[0]),
   ])).digest('hex');
 
-  return { placements, groups, groupOf, summary, fingerprint, problems: findProblems({ ...data, groups, summary }) };
+  return { placements, groups, groupOf, assignments, unplaced, summary, fingerprint, problems: findProblems({ ...data, groups, summary }) };
 }
 
 module.exports = { buildPlan };

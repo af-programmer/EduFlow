@@ -11,6 +11,7 @@ export const schoolYearsApi = {
   addClass: (data) => apiFetch.post(`${ROLLOVER}/classes`, data),
   renameClass: (id, name) => apiFetch.put(`${ROLLOVER}/classes/${id}`, { name }),
   removeClass: (id) => apiFetch.delete(`${ROLLOVER}/classes/${id}`),
+  setAssignment: (classId, teacherId, data) => apiFetch.put(`${ROLLOVER}/classes/${classId}/teachers/${teacherId}`, data),
   setStudent: (studentId, data) => apiFetch.put(`${ROLLOVER}/students/${studentId}`, data),
   clearStudent: (studentId) => apiFetch.delete(`${ROLLOVER}/students/${studentId}`),
   sendCode: () => apiFetch.post(`${ROLLOVER}/code`),

@@ -4,6 +4,7 @@ const bcrypt = require('bcryptjs');
 const adminOtpsDAL = require('../dal/adminOtps.dal');
 const usersDAL = require('../dal/users.dal');
 const { sendOtpEmail } = require('../config/mailer');
+const logger = require('../config/logger');
 const AppError = require('../utils/AppError');
 const t = require('../locales/he');
 
@@ -15,8 +16,14 @@ async function sendCode(userId) {
   const user = await usersDAL.findById(userId);
   if (!user) throw new AppError(t.errors.userNotFound, 404);
   const code = String(crypto.randomInt(100000, 1000000));
+  // Saved only once it was sent, so a failure does not cancel a code that already arrived.
+  try {
+    await sendOtpEmail(user.email, user.name, code);
+  } catch (err) {
+    logger.error('Sending the approval code failed', { code: err.code, message: err.message });
+    throw new AppError(t.errors.otpSendFailed, 503);
+  }
   await adminOtpsDAL.save(userId, hashCode(code), new Date(Date.now() + CODE_TTL_MS));
-  await sendOtpEmail(user.email, user.name, code);
 }
 
 // The password is checked first, so a typing mistake does not use up the code.

@@ -1,7 +1,9 @@
 const plansDAL = require('../dal/rolloverPlans.dal');
 const executionDAL = require('../dal/rolloverExecution.dal');
+const assignmentsDAL = require('../dal/rolloverAssignments.dal');
 const schoolYearsDAL = require('../dal/schoolYears.dal');
 const approvalService = require('./approval.service');
+const { roleChanges } = require('./rolloverAssignments.builder');
 const { loadPlan, requireOpenPlan, getOverview } = require('./rollover.service');
 const { inTransaction } = require('../utils/inTransaction');
 const AppError = require('../utils/AppError');
@@ -33,10 +35,16 @@ async function execute(userId, { password, otp, fingerprint }) {
     await schoolYearsDAL.close(year.id, conn);
     const newYearId = await schoolYearsDAL.open(plan.to_start_year, conn);
 
-    for (const { name, gradeLevelId, studentIds, studentCount } of groups) {
+    for (const group of groups) {
+      const { name, gradeLevelId, studentIds, studentCount } = group;
       const classId = await executionDAL.createClass({ name, gradeLevelId, schoolYearId: newYearId, studentCount }, conn);
       await executionDAL.moveStudents(studentIds, classId, conn);
+      for (const [kind, { teacherIds }] of Object.entries(loaded.assignments.get(group))) {
+        await assignmentsDAL.assign(kind, classId, teacherIds, conn);
+      }
     }
+    await assignmentsDAL.recordRoles(plan.id, conn);
+    for (const [role, teacherIds] of Object.entries(roleChanges(loaded))) await assignmentsDAL.setRole(teacherIds, role, conn);
 
     const graduationYear = plan.from_start_year + 1;
     await executionDAL.deactivateStudents(idsWith(placements, 'graduated'), graduationYear, conn);
@@ -65,7 +73,8 @@ async function undo(userId, { password, otp }) {
   await inTransaction(async (conn) => {
     const { year, plan } = await check(conn);
     await executionDAL.restoreStudents(plan.id, conn);
-    await executionDAL.restoreClasses(plan.id, year.id, conn);
+    await executionDAL.restoreClasses(plan.id, year.id, conn); // this year's assignments go with their classes
+    await assignmentsDAL.restoreRoles(plan.id, conn);
     await schoolYearsDAL.remove(year.id, conn);
     await schoolYearsDAL.reopen(plan.from_start_year, conn);
     await schoolYearsDAL.removeUnusedCohort(plan.from_start_year + 1, conn);
